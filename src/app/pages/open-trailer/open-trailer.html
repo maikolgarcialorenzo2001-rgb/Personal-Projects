@@ -1,0 +1,113 @@
+<app-header class="z-50 fixed top-0"></app-header>
+
+@if (loading()) {
+  <div class="min-h-screen bg-[#141414] flex items-center justify-center">
+    <div class="w-10 h-10 border-4 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+  </div>
+} @else if (item) {
+  <!-- Hero / Trailer -->
+  <div class="trailer-hero relative w-full h-[45vh] sm:h-[50vh] md:h-[60vh] min-h-[300px] bg-black">
+    @if (trailerUrl) {
+      <iframe class="absolute inset-0 w-full h-full"
+              [src]="trailerUrl"
+              allow="autoplay; encrypted-media; fullscreen"
+              allowfullscreen
+              frameborder="0"
+              referrerpolicy="no-referrer-when-downgrade"></iframe>
+    } @else {
+      <div class="absolute inset-0 bg-cover bg-center"
+           [style.background-image]="'url(' + backdropUrl(item.backdrop_path) + ')'"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#141414] via-black/50 to-transparent"></div>
+    }
+    <!-- Fade inferior (no interfiere con clicks del player) -->
+    <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#141414] to-transparent pointer-events-none"></div>
+
+    <!-- Back button -->
+    <button class="absolute top-20 left-5 z-20 flex items-center gap-2 px-4 py-2 rounded-md
+                   bg-black/40 text-white/80 hover:bg-black/60 hover:text-white
+                   transition-all text-sm font-medium cursor-pointer border-none backdrop-blur-sm"
+            (click)="goBack()">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      {{ t8.t('home.back') }}
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div class="max-w-6xl mx-auto px-6 pt-8 pb-16">
+    <div class="flex flex-col md:flex-row gap-6 md:gap-8">
+      <!-- Poster responsive -->
+      <div class="flex-shrink-0 w-32 sm:w-40 md:w-56 mx-auto md:mx-0">
+        <img [src]="posterUrl(item.poster_path)" [alt]="item.title || item.name"
+             class="w-full rounded-lg shadow-2xl shadow-black/60" />
+      </div>
+
+      <!-- Info -->
+      <div class="flex-1 pt-4">
+        <div class="flex items-start justify-between gap-4 mb-3">
+          <h1 class="text-3xl md:text-5xl font-black text-white">{{ item.title || item.name }}</h1>
+          <button (click)="toggleList()"
+                  class="shrink-0 w-10 h-10 rounded-full border-2 border-white/40 bg-white/10 text-white
+                         flex items-center justify-center cursor-pointer backdrop-blur-sm
+                         transition-all duration-300 ease-in-out
+                         hover:bg-white hover:border-white hover:text-neutral-900 hover:scale-110"
+                  [attr.aria-label]="inList() ? t8.t('home.remove-list') : t8.t('home.add-list')">
+            @if (inList()) {
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M5 13h14v-2H5v2z"/></svg>
+            } @else {
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            }
+          </button>
+        </div>
+        <div class="flex items-center gap-3 text-sm flex-wrap mb-4">
+          <span class="text-[#e50914] font-semibold uppercase tracking-wider text-xs">{{ mediaType }}</span>
+          @if (releaseYear) {
+            <span class="text-white/30">•</span>
+            <span class="text-white/50">{{ releaseYear }}</span>
+          }
+          <span class="text-white/30">•</span>
+          <span class="flex items-center gap-1 text-yellow-400 font-semibold">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            {{ rating }}
+          </span>
+          @if (runtime) {
+            <span class="text-white/30">•</span>
+            <span class="text-white/50">{{ runtime }}</span>
+          }
+        </div>
+
+        <!-- Genres -->
+        @if (item.genres?.length) {
+          <div class="flex flex-wrap gap-2 mb-4">
+            @for (genre of item.genres; track genre.id) {
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white/80 backdrop-blur-sm">{{ genre.name }}</span>
+            }
+          </div>
+        }
+
+        <!-- Director -->
+        @if (director) {
+          <div class="text-sm text-white/60 mb-2">
+            <span class="text-white/40 font-medium">{{ t8.t('home.director') }}:</span> {{ director }}
+          </div>
+        }
+
+        <!-- Cast -->
+        @if (cast.length > 0) {
+          <div class="text-sm text-white/60 mb-4">
+            <span class="text-white/40 font-medium">{{ t8.t('home.cast') }}:</span> {{ cast.join(', ') }}
+          </div>
+        }
+
+        <!-- Overview -->
+        @if (item.overview) {
+          <p class="text-sm md:text-base leading-relaxed text-white/70 max-w-2xl">{{ item.overview }}</p>
+        }
+
+        <!-- Tagline -->
+        @if (item.tagline) {
+          <p class="text-sm italic text-white/40 mt-3">"{{ item.tagline }}"</p>
+        }
+      </div>
+    </div>
+  </div>
+}

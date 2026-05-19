@@ -1,0 +1,26 @@
+/* ── Solo pseudo-elementos q Tailwind no puede hacer ── */
+
+/* Borde glass inferior */
+.header-bar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.06) 70%, transparent);
+  pointer-events: none;
+}
+
+/* Glow rojo superior sutil */
+.header-bar::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(229, 9, 20, 0.15) 50%, transparent);
+  opacity: 0.6;
+  pointer-events: none;
+}

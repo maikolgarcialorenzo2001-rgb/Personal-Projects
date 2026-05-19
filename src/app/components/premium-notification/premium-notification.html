@@ -1,0 +1,63 @@
+@if (loginService.showPremiumNotif()) {
+  <div class="fixed inset-0 z-[100] grid place-items-center bg-black/70 backdrop-blur-sm p-4"
+       (click)="close()">
+    <div class="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#1a1a2e]/95 backdrop-blur-2xl border border-white/10 rounded-2xl p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6)] animate-[fadeUp_0.3s_ease-out]"
+         (click)="$event.stopPropagation()">
+
+      <!-- Close button -->
+      <button (click)="close()"
+              class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full text-white/40 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer"
+              type="button">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Crown icon -->
+      <div class="flex flex-col items-center mb-6">
+        <div class="w-16 h-16 rounded-full bg-[linear-gradient(135deg,rgba(255,215,0,0.2),rgba(255,215,0,0.05))] border border-yellow-400/20 flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-yellow-400" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        </div>
+        <h2 class="text-white font-black text-2xl md:text-3xl tracking-tight text-center">
+          {{ t8.t('premium.title') }}
+        </h2>
+        <p class="text-white/50 text-sm text-center mt-2">
+          {{ t8.t('premium.subtitle') }}
+        </p>
+      </div>
+
+      <!-- Benefits list -->
+      <div class="space-y-3 mb-8">
+        @for (benefit of benefits(); track benefit.label) {
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/5">
+            <div class="w-9 h-9 rounded-lg bg-yellow-400/10 border border-yellow-400/20 flex items-center justify-center shrink-0 mt-0.5">
+              <span class="text-yellow-400 text-lg">{{ benefit.icon }}</span>
+            </div>
+            <div>
+              <p class="text-white text-sm font-semibold">{{ benefit.label }}</p>
+              <p class="text-white/40 text-xs mt-0.5">{{ benefit.desc }}</p>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col gap-3">
+        <button (click)="activatePremium()"
+                class="w-full py-3 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black font-bold text-lg rounded-xl shadow-2xl hover:scale-105 hover:shadow-yellow-500/30 transition-all duration-300 ease-in-out active:scale-95 cursor-pointer flex items-center justify-center gap-2">
+          @if (loginService.premiumStatus()) {
+            {{ t8.t('premium.deactivate') }}
+          } @else {
+            {{ t8.t('premium.get') }}
+          }
+        </button>
+        <button (click)="close()"
+                class="w-full py-2.5 text-white/60 hover:text-white text-sm font-medium rounded-xl border border-white/10 hover:border-white/20 transition-all duration-300 ease-in-out cursor-pointer">
+          {{ t8.t('premium.later') }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

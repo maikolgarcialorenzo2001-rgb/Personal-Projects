@@ -1,0 +1,27 @@
+<header class="header-bar fixed top-0 left-0 right-0 z-50 h-[68px] md:h-[60px]
+               flex items-center justify-between px-6 md:px-4
+               bg-[linear-gradient(180deg,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.6)_70%,transparent_100%)]
+               backdrop-blur-xl transition-all duration-300 ease-in-out">
+  <!-- Logo -->
+  <section class="shrink-0">
+    <app-logo></app-logo>
+  </section>
+
+  <!-- Desktop Nav -->
+  <section class="hidden md:flex flex-1 justify-center">
+    <app-desktop-nav></app-desktop-nav>
+  </section>
+
+  <!-- Desktop User Menu -->
+  <section class="hidden md:flex items-center pr-6">
+    <app-desktop-user-menu></app-desktop-user-menu>
+  </section>
+
+  <!-- Mobile Search -->
+  <section class="flex md:hidden mr-4">
+    <app-search-menu></app-search-menu>
+  </section>
+</header>
+
+<!-- Premium notification (fuera del header para evitar stacking context) -->
+<app-premium-notification/>

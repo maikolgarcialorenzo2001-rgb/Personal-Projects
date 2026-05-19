@@ -1,0 +1,40 @@
+<nav class="flex items-center gap-0.5 h-full">
+  <a class="nav-link relative px-4 py-2 text-sm font-medium text-white/70 no-underline rounded-lg
+            tracking-wide transition-all duration-300 ease-in-out
+            hover:text-white hover:bg-white/[0.06] hover:-translate-y-px"
+     routerLink="/home"
+     routerLinkActive="nav-link-active"
+     [routerLinkActiveOptions]="{ exact: true }">{{ t8.t('nav.home') }}</a>
+  <a class="nav-link relative px-4 py-2 text-sm font-medium text-white/70 no-underline rounded-lg
+            tracking-wide transition-all duration-300 ease-in-out
+            hover:text-white hover:bg-white/[0.06] hover:-translate-y-px"
+     routerLink="/movies"
+     routerLinkActive="nav-link-active">{{ t8.t('nav.movies') }}</a>
+  <a class="nav-link relative px-4 py-2 text-sm font-medium text-white/70 no-underline rounded-lg
+            tracking-wide transition-all duration-300 ease-in-out
+            hover:text-white hover:bg-white/[0.06] hover:-translate-y-px"
+     routerLink="/series"
+     routerLinkActive="nav-link-active">{{ t8.t('nav.series') }}</a>
+  <a class="nav-link relative px-4 py-2 text-sm font-medium text-white/70 no-underline rounded-lg
+            tracking-wide transition-all duration-300 ease-in-out
+            hover:text-white hover:bg-white/[0.06] hover:-translate-y-px"
+     routerLink="/anime"
+     routerLinkActive="nav-link-active">{{ t8.t('nav.anime') }}</a>
+  <a class="nav-link relative px-4 py-2 text-sm font-medium text-white/70 no-underline rounded-lg
+            tracking-wide transition-all duration-300 ease-in-out
+            hover:text-white hover:bg-white/[0.06] hover:-translate-y-px"
+     routerLink="/cartoons"
+     routerLinkActive="nav-link-active">{{ t8.t('nav.cartoons') }}</a>
+  <a class="nav-link relative px-4 py-2 text-sm font-medium text-white/70 no-underline rounded-lg
+            tracking-wide transition-all duration-300 ease-in-out
+            hover:text-white hover:bg-white/[0.06] hover:-translate-y-px"
+     routerLink="/news"
+     routerLinkActive="nav-link-active">{{ t8.t('nav.news') }}</a>
+  @if (loginService.premiumStatus()) {
+    <a class="nav-link relative px-4 py-2 text-sm font-medium text-white/70 no-underline rounded-lg
+              tracking-wide transition-all duration-300 ease-in-out
+              hover:text-white hover:bg-white/[0.06] hover:-translate-y-px"
+       routerLink="/my-playlist"
+       routerLinkActive="nav-link-active">{{ t8.t('nav.my-list') }}</a>
+  }
+</nav>

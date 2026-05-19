@@ -1,0 +1,45 @@
+<div class="mobile-menu">
+    <!-- Avatar with dropdown -->
+    <div class="relative">
+        <button class="mobile-btn mobile-avatar" type="button" aria-label="Perfil" (click)="toggleMenu()">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="7" r="4.5"/>
+                <path d="M20 21c0-4.418-3.582-8-8-8s-8 3.582-8 8"/>
+            </svg>
+        </button>
+
+        @if (menuOpen()) {
+            <div class="absolute right-0 top-[44px] w-48 bg-[#1a1a2e]/95 backdrop-blur-xl border border-white/10 rounded-xl py-2 shadow-[0_12px_40px_rgba(0,0,0,0.6)] animate-[fadeUp_0.2s_ease-out] z-50"
+                 (click)="$event.stopPropagation()">
+                @if (loginService.user(); as user) {
+                    <div class="px-4 py-2 border-b border-white/5">
+                        <p class="text-white text-sm font-medium truncate">{{ user.name }}</p>
+                        <p class="text-white/40 text-xs truncate">{{ user.email }}</p>
+                    </div>
+                }
+
+                <!-- Language Toggle -->
+                <button (click)="t8.toggleLang(); closeMenu()"
+                        class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200 cursor-pointer"
+                        type="button">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m0 4v2m0 4v2m-4-8h8M5 9h14M5 15h14M7 21h10"/>
+                  </svg>
+                  {{ t8.lang() === 'en' ? 'EN' : 'ES' }}
+                </button>
+
+                <!-- Sign Out -->
+                <div class="border-t border-white/5 pt-1">
+                    <button (click)="handleLogout()"
+                            class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all duration-200 cursor-pointer"
+                            type="button">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>

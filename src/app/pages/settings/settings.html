@@ -1,0 +1,283 @@
+<!-- Top bar -->
+<div class="fixed top-0 left-0 right-0 flex justify-between items-center px-8 md:px-16 py-4 z-50 bg-gradient-to-b from-black/80 via-black/40 to-transparent">
+  <a routerLink="/home" class="flex items-center gap-2 text-white/80 hover:text-white transition-all duration-300 ease-in-out">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+    <span class="text-sm font-medium">{{ t8.t('header.back-home') }}</span>
+  </a>
+</div>
+
+<!-- Hero Background -->
+<div class="relative min-h-screen w-full overflow-hidden flex items-center justify-center">
+  <div class="absolute inset-0 bg-[url('/assets/img/hero.jpg')] bg-cover bg-center bg-no-repeat scale-105"></div>
+  <div class="absolute inset-0 z-1" style="background:
+    linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 25%),
+    linear-gradient(180deg, transparent 50%, rgba(20,20,20,0.6) 75%, #141414 100%),
+    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0.6) 100%);">
+  </div>
+  <div class="absolute inset-0 z-1" style="background: radial-gradient(ellipse 70% 60% at 20% 50%, transparent 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.6) 100%); pointer-events: none;"></div>
+
+  <!-- Card -->
+  <div class="relative z-20 w-full max-w-lg mx-4 my-24">
+    <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl px-8 py-10 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+
+      <!-- Icon + Title -->
+      <div class="flex flex-col items-center mb-8">
+        <div class="w-16 h-16 rounded-full bg-red-600/20 border border-red-500/30 flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
+        <h1 class="text-white font-black text-2xl md:text-3xl tracking-tight text-center">
+          {{ t8.t('settings.title') }}
+        </h1>
+        <p class="text-white/50 text-sm text-center mt-2">
+          {{ t8.t('settings.subtitle') }}
+        </p>
+      </div>
+
+      <!-- Saved message -->
+      @if (saved()) {
+        <div class="mb-6 p-3 bg-green-600/20 border border-green-500/30 rounded-lg text-green-400 text-sm text-center font-medium animate-[fadeUp_0.3s_ease-out]">
+          {{ t8.t('settings.saved') }}
+        </div>
+      }
+
+      <!-- ════════════════════════════════════════ -->
+      <!-- Language Section -->
+      <!-- ════════════════════════════════════════ -->
+      <div class="mb-8">
+        <h2 class="text-white font-semibold text-base mb-1">{{ t8.t('settings.language') }}</h2>
+        <p class="text-white/40 text-xs mb-4">{{ t8.t('settings.language-desc') }}</p>
+        <div class="flex gap-3">
+          <button (click)="setLang('en')"
+                  [ngClass]="{
+                    'border-red-500 bg-red-600/20 text-red-400': t8.lang() === 'en',
+                    'border-white/10 text-white/60 hover:border-white/20': t8.lang() !== 'en'
+                  }"
+                  class="flex-1 py-2.5 rounded-xl border text-sm font-medium transition-all duration-300 ease-in-out cursor-pointer">
+            🇬🇧 {{ t8.t('settings.language.en') }}
+          </button>
+          <button (click)="setLang('es')"
+                  [ngClass]="{
+                    'border-red-500 bg-red-600/20 text-red-400': t8.lang() === 'es',
+                    'border-white/10 text-white/60 hover:border-white/20': t8.lang() !== 'es'
+                  }"
+                  class="flex-1 py-2.5 rounded-xl border text-sm font-medium transition-all duration-300 ease-in-out cursor-pointer">
+            🇪🇸 {{ t8.t('settings.language.es') }}
+          </button>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════ -->
+      <!-- Autoplay Controls -->
+      <!-- ════════════════════════════════════════ -->
+      <div class="mb-8 border-t border-white/5 pt-6">
+        <h2 class="text-white font-semibold text-base mb-1">{{ t8.t('settings.autoplay') }}</h2>
+        <p class="text-white/40 text-xs mb-4">{{ t8.t('settings.autoplay-desc') }}</p>
+
+        <!-- Autoplay Next -->
+        <div class="flex items-center justify-between py-3">
+          <div class="flex-1 pr-4">
+            <p class="text-white text-sm font-medium">{{ t8.t('settings.autoplay-next') }}</p>
+            <p class="text-white/40 text-xs mt-0.5">{{ t8.t('settings.autoplay-next-desc') }}</p>
+          </div>
+          <button (click)="setAutoplayNext(!us.autoplayNext())"
+                  role="switch"
+                  [attr.aria-checked]="us.autoplayNext()"
+                  [ngClass]="{
+                    'bg-red-600': us.autoplayNext(),
+                    'bg-white/10': !us.autoplayNext()
+                  }"
+                  class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-all duration-300 ease-in-out focus:outline-none"
+                  type="button">
+            <span [ngClass]="{
+              'translate-x-5': us.autoplayNext(),
+              'translate-x-0': !us.autoplayNext()
+            }" class="inline-block h-5 w-5 rounded-full bg-white shadow-md transition-all duration-300 ease-in-out"></span>
+          </button>
+        </div>
+
+        <!-- Autoplay Previews -->
+        <div class="flex items-center justify-between py-3 border-t border-white/5">
+          <div class="flex-1 pr-4">
+            <p class="text-white text-sm font-medium">{{ t8.t('settings.autoplay-previews') }}</p>
+            <p class="text-white/40 text-xs mt-0.5">{{ t8.t('settings.autoplay-previews-desc') }}</p>
+          </div>
+          <button (click)="setAutoplayPreviews(!us.autoplayPreviews())"
+                  role="switch"
+                  [attr.aria-checked]="us.autoplayPreviews()"
+                  [ngClass]="{
+                    'bg-red-600': us.autoplayPreviews(),
+                    'bg-white/10': !us.autoplayPreviews()
+                  }"
+                  class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-all duration-300 ease-in-out focus:outline-none"
+                  type="button">
+            <span [ngClass]="{
+              'translate-x-5': us.autoplayPreviews(),
+              'translate-x-0': !us.autoplayPreviews()
+            }" class="inline-block h-5 w-5 rounded-full bg-white shadow-md transition-all duration-300 ease-in-out"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════ -->
+      <!-- Subtitles -->
+      <!-- ════════════════════════════════════════ -->
+      <div class="mb-8 border-t border-white/5 pt-6">
+        <h2 class="text-white font-semibold text-base mb-1">{{ t8.t('settings.subtitles') }}</h2>
+        <p class="text-white/40 text-xs mb-4">{{ t8.t('settings.subtitles-desc') }}</p>
+
+        <p class="text-white/60 text-xs font-medium mb-2">{{ t8.t('settings.subtitle-size') }}</p>
+        <div class="flex gap-3">
+          <button (click)="setSubtitleSize('small')"
+                  [ngClass]="{
+                    'border-red-500 bg-red-600/20 text-red-400': us.subtitleSize() === 'small',
+                    'border-white/10 text-white/60 hover:border-white/20': us.subtitleSize() !== 'small'
+                  }"
+                  class="flex-1 py-2.5 rounded-xl border text-sm font-medium transition-all duration-300 ease-in-out cursor-pointer">
+            {{ t8.t('settings.subtitle-size.small') }}
+          </button>
+          <button (click)="setSubtitleSize('medium')"
+                  [ngClass]="{
+                    'border-red-500 bg-red-600/20 text-red-400': us.subtitleSize() === 'medium',
+                    'border-white/10 text-white/60 hover:border-white/20': us.subtitleSize() !== 'medium'
+                  }"
+                  class="flex-1 py-2.5 rounded-xl border text-sm font-medium transition-all duration-300 ease-in-out cursor-pointer">
+            {{ t8.t('settings.subtitle-size.medium') }}
+          </button>
+          <button (click)="setSubtitleSize('large')"
+                  [ngClass]="{
+                    'border-red-500 bg-red-600/20 text-red-400': us.subtitleSize() === 'large',
+                    'border-white/10 text-white/60 hover:border-white/20': us.subtitleSize() !== 'large'
+                  }"
+                  class="flex-1 py-2.5 rounded-xl border text-sm font-medium transition-all duration-300 ease-in-out cursor-pointer">
+            {{ t8.t('settings.subtitle-size.large') }}
+          </button>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════ -->
+      <!-- Video Quality -->
+      <!-- ════════════════════════════════════════ -->
+      <div class="mb-8 border-t border-white/5 pt-6">
+        <h2 class="text-white font-semibold text-base mb-1">{{ t8.t('settings.quality') }}</h2>
+        <p class="text-white/40 text-xs mb-4">{{ t8.t('settings.quality-desc') }}</p>
+        <div class="flex gap-2">
+          <button (click)="setVideoQuality('auto')"
+                  [ngClass]="{
+                    'border-red-500 bg-red-600/20 text-red-400': us.videoQuality() === 'auto',
+                    'border-white/10 text-white/60 hover:border-white/20': us.videoQuality() !== 'auto'
+                  }"
+                  class="flex-1 py-2.5 rounded-xl border text-xs font-medium transition-all duration-300 ease-in-out cursor-pointer">
+            {{ t8.t('settings.quality.auto') }}
+          </button>
+          <button (click)="setVideoQuality('low')"
+                  [ngClass]="{
+                    'border-red-500 bg-red-600/20 text-red-400': us.videoQuality() === 'low',
+                    'border-white/10 text-white/60 hover:border-white/20': us.videoQuality() !== 'low'
+                  }"
+                  class="flex-1 py-2.5 rounded-xl border text-xs font-medium transition-all duration-300 ease-in-out cursor-pointer">
+            {{ t8.t('settings.quality.low') }}
+          </button>
+          <button (click)="setVideoQuality('medium')"
+                  [ngClass]="{
+                    'border-red-500 bg-red-600/20 text-red-400': us.videoQuality() === 'medium',
+                    'border-white/10 text-white/60 hover:border-white/20': us.videoQuality() !== 'medium'
+                  }"
+                  class="flex-1 py-2.5 rounded-xl border text-xs font-medium transition-all duration-300 ease-in-out cursor-pointer">
+            {{ t8.t('settings.quality.medium') }}
+          </button>
+          <button (click)="setVideoQuality('high')"
+                  [ngClass]="{
+                    'border-red-500 bg-red-600/20 text-red-400': us.videoQuality() === 'high',
+                    'border-white/10 text-white/60 hover:border-white/20': us.videoQuality() !== 'high'
+                  }"
+                  class="flex-1 py-2.5 rounded-xl border text-xs font-medium transition-all duration-300 ease-in-out cursor-pointer">
+            {{ t8.t('settings.quality.high') }}
+          </button>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════ -->
+      <!-- Danger Zone -->
+      <!-- ════════════════════════════════════════ -->
+      <div class="border-t border-red-500/20 pt-6">
+        <h2 class="text-red-400 font-semibold text-base mb-1">{{ t8.t('settings.danger') }}</h2>
+        <p class="text-white/40 text-xs mb-4">{{ t8.t('settings.delete-desc') }}</p>
+        <button (click)="openDeleteModal()"
+                class="w-full py-3 bg-red-600/20 border border-red-500/30 text-red-400 font-bold text-sm rounded-xl hover:bg-red-600/30 hover:border-red-500/50 transition-all duration-300 ease-in-out cursor-pointer flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          {{ t8.t('settings.delete-btn') }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-0 left-0 right-0 h-32 z-10 bg-gradient-to-t from-[#141414] to-transparent"></div>
+</div>
+
+<!-- Delete Account Modal -->
+@if (deleteModalOpen()) {
+  <div class="fixed inset-0 z-[100] grid place-items-center bg-black/70 backdrop-blur-sm p-4"
+       (click)="closeDeleteModal()">
+    <div class="w-full max-w-md bg-[#1a1a2e]/95 backdrop-blur-2xl border border-red-500/20 rounded-2xl p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6)] animate-[fadeUp_0.3s_ease-out]"
+         (click)="$event.stopPropagation()">
+
+      <!-- Icon -->
+      <div class="flex flex-col items-center mb-6">
+        <div class="w-16 h-16 rounded-full bg-red-600/20 border border-red-500/30 flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+          </svg>
+        </div>
+        <h2 class="text-white font-black text-xl tracking-tight text-center">
+          {{ t8.t('delete.title') }}
+        </h2>
+        <p class="text-white/50 text-sm text-center mt-2">
+          {{ t8.t('delete.confirm') }}
+        </p>
+      </div>
+
+      <!-- Confirm input -->
+      <div class="mb-6">
+        <label class="text-white/60 text-xs font-medium block mb-2">{{ t8.t('delete.type-confirm') }}</label>
+        <input
+          class="w-full border border-red-500/30 rounded-lg h-11 px-4 bg-white/5 text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-red-600 transition-all duration-300 ease-in-out"
+          type="text"
+          placeholder="DELETE"
+          [value]="deleteConfirmText()"
+          (input)="deleteConfirmText.set(($any($event.target).value))"
+        >
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-3">
+        <button (click)="closeDeleteModal()"
+                class="flex-1 py-2.5 text-white/60 hover:text-white text-sm font-medium rounded-xl border border-white/10 hover:border-white/20 transition-all duration-300 ease-in-out cursor-pointer">
+          {{ t8.t('delete.cancel') }}
+        </button>
+        <button (click)="confirmDelete()"
+                [disabled]="deleteConfirmText() !== 'DELETE' || deleting()"
+                [ngClass]="{
+                  'bg-red-600 hover:bg-red-700 cursor-pointer': deleteConfirmText() === 'DELETE' && !deleting(),
+                  'bg-gray-700 cursor-not-allowed': deleteConfirmText() !== 'DELETE' || deleting()
+                }"
+                class="flex-1 py-2.5 text-white font-bold text-sm rounded-xl transition-all duration-300 ease-in-out">
+          @if (deleting()) {
+            <svg class="animate-spin h-4 w-4 mx-auto text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+          } @else {
+            {{ t8.t('delete.confirm-btn') }}
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

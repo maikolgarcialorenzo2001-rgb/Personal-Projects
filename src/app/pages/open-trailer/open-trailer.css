@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  background: #141414;
+  min-height: 100vh;
+}
+
+.trailer-hero iframe {
+  pointer-events: auto;
+}

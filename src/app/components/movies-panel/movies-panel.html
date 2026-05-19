@@ -1,0 +1,15 @@
+<div class="px-[4%] relative">
+  <h2 class="panel-title text-xl font-extrabold text-neutral-100 mb-4 pl-4 relative tracking-tight">
+    {{ title }}
+  </h2>
+
+  <div class="scroll-fade-wrap relative">
+    <div class="scroll-row flex gap-2.5 overflow-x-auto overflow-y-hidden px-4 pb-7
+                scroll-smooth snap-x snap-mandatory"
+         (scroll)="onScroll($event)">
+      @for (movie of movies; track movie.id) {
+        <app-movies-card [movie]="movie"></app-movies-card>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<app-header></app-header>
+<div class="relative min-h-screen bg-[#141414] pt-16">
+    @if (!loginService.logedStatus()) {
+        <!-- Not logged in state -->
+        <div class="flex items-center justify-center min-h-[70vh]">
+            <div class="text-center max-w-lg px-6">
+                <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-white/5 border-2 border-dashed border-white/20 flex items-center justify-center">
+                    <svg class="w-12 h-12 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <h1 class="text-white font-bold text-3xl mb-3">{{ t8.t('playlist.not-signed-in') }}</h1>
+                <p class="text-white/60 mb-8">{{ t8.t('playlist.not-signed-in-desc') }}</p>
+                <a routerLink="/login" class="inline-block px-8 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-all duration-300 ease-in-out hover:scale-105">
+                    {{ t8.t('playlist.sign-in') }}
+                </a>
+                <p class="mt-4 text-white/40 text-sm">
+                    {{ t8.t('playlist.no-account') }}
+                    <a routerLink="/create-account" class="text-red-400 hover:text-red-300 hover:underline">{{ t8.t('playlist.create-one') }}</a>
+                </p>
+            </div>
+        </div>
+    } @else {
+        <!-- Logged in - show playlist -->
+        <div class="relative pb-20">
+            <div class="px-8 md:px-16 pt-8 mb-8">
+                <h1 class="text-white font-black text-3xl md:text-4xl tracking-tight">{{ t8.t('playlist.title') }}</h1>
+                <p class="text-white/50 mt-2">{{ t8.t('playlist.subtitle') }}</p>
+            </div>
+
+            @if (playlist.items().length === 0) {
+                <div class="flex items-center justify-center min-h-[40vh]">
+                    <div class="text-center">
+                        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-white/5 flex items-center justify-center">
+                            <svg class="w-10 h-10 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-white/70 text-xl font-semibold mb-2">{{ t8.t('playlist.empty-title') }}</h2>
+                        <p class="text-white/40">{{ t8.t('playlist.empty-desc') }}</p>
+                    </div>
+                </div>
+            } @else {
+                <div class="px-8 md:px-16 flex flex-wrap gap-3">
+                    @for (item of playlist.items(); track item.id) {
+                        <app-movies-card [movie]="item"></app-movies-card>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

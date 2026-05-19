@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  background: #141414;
+  min-height: 100vh;
+}
+
+.terms-header {
+  animation: fadeDown 0.6s ease-out both;
+}
+
+.terms-grid > article {
+  animation: fadeUp 0.5s ease-out both;
+}
+
+.terms-grid > article:nth-child(1) { animation-delay: 0.05s; }
+.terms-grid > article:nth-child(2) { animation-delay: 0.1s; }
+.terms-grid > article:nth-child(3) { animation-delay: 0.15s; }
+.terms-grid > article:nth-child(4) { animation-delay: 0.2s; }
+.terms-grid > article:nth-child(5) { animation-delay: 0.25s; }
+.terms-grid > article:nth-child(6) { animation-delay: 0.3s; }
+.terms-grid > article:nth-child(7) { animation-delay: 0.35s; }
+.terms-grid > article:nth-child(8) { animation-delay: 0.4s; }
+.terms-grid > article:nth-child(9) { animation-delay: 0.45s; }
+.terms-grid > article:nth-child(10) { animation-delay: 0.5s; }
+.terms-grid > article:nth-child(11) { animation-delay: 0.55s; }
+.terms-grid > article:nth-child(12) { animation-delay: 0.6s; }
+
+.terms-accept {
+  animation: fadeUp 0.5s ease-out 0.65s both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terms-header,
+  .terms-grid > article,
+  .terms-accept { animation: none; }
+}

@@ -1,0 +1,237 @@
+<div class="relative min-h-screen overflow-hidden bg-[#141414] select-none">
+    <!-- Cinematic background -->
+    <div class="fixed inset-0 bg-[url('/assets/img/hero.jpg')] bg-cover bg-center bg-no-repeat scale-105"></div>
+    <div class="fixed inset-0 z-1" style="background: 
+        linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 30%),
+        linear-gradient(180deg, transparent 50%, rgba(20,20,20,0.6) 75%, #141414 100%),
+        linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0.6) 100%);">
+    </div>
+    <div class="fixed inset-0 z-1" style="background: radial-gradient(ellipse 70% 60% at 20% 50%, transparent 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.6) 100%); pointer-events: none"></div>
+
+    <!-- Top bar -->
+    <div class="relative z-10 flex items-center justify-between px-8 md:px-16 py-4">
+        <a routerLink="/create-account" class="flex items-center gap-2 text-white/60 hover:text-white transition-all duration-300 ease-in-out">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <span class="text-sm font-medium">{{ t8.t('auth.back') }}</span>
+        </a>
+        <button (click)="t8.toggleLang()"
+                class="px-3 py-1.5 text-xs font-semibold text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-all duration-300 ease-in-out cursor-pointer uppercase tracking-wider"
+                type="button">
+            {{ t8.lang() === 'en' ? 'EN' : 'ES' }}
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 md:px-8 pb-16 pt-4">
+        <!-- Title -->
+        <div class="text-center mb-10 terms-header">
+            <h1 class="text-white font-black text-3xl md:text-4xl tracking-tight">{{ t8.t('terms.title') }}</h1>
+            <p class="text-white/50 mt-2 text-sm">{{ t8.t('terms.last-updated') }}</p>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 terms-grid">
+            
+            <!-- 1. Introduction -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30 hover:shadow-[0_0_20px_rgba(229,9,20,0.08)]">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">1</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section1-title') }}</h2>
+                </div>
+                <p class="text-white/60 text-sm leading-relaxed">{{ t8.t('terms.section1-body') }}</p>
+            </article>
+
+            <!-- 2. Eligibility -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">2</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section2-title') }}</h2>
+                </div>
+                <ul class="space-y-2 text-white/60 text-sm">
+                    <li class="flex gap-2">
+                        <span class="text-red-400 shrink-0 mt-0.5">•</span>
+                        <span>{{ t8.t('terms.section2-li1') }}</span>
+                    </li>
+                    <li class="flex gap-2">
+                        <span class="text-red-400 shrink-0 mt-0.5">•</span>
+                        <span>{{ t8.t('terms.section2-li2') }}</span>
+                    </li>
+                    <li class="flex gap-2">
+                        <span class="text-red-400 shrink-0 mt-0.5">•</span>
+                        <span>{{ t8.t('terms.section2-li3') }}</span>
+                    </li>
+                </ul>
+            </article>
+
+            <!-- 3. Account & Security -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">3</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section3-title') }}</h2>
+                </div>
+                <ul class="space-y-2 text-white/60 text-sm">
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section3-li1') }}</span></li>
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section3-li2') }}</span></li>
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section3-li3') }}</span></li>
+                </ul>
+            </article>
+
+            <!-- 4. Subscription & Payment -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">4</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section4-title') }}</h2>
+                </div>
+                <ul class="space-y-2 text-white/60 text-sm">
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section4-li1') }}</span></li>
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section4-li2') }}</span></li>
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section4-li3') }}</span></li>
+                </ul>
+            </article>
+
+            <!-- 5. Content Usage -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">5</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section5-title') }}</h2>
+                </div>
+                <ul class="space-y-2 text-white/60 text-sm">
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section5-li1') }}</span></li>
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section5-li2') }}</span></li>
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section5-li3') }}</span></li>
+                </ul>
+            </article>
+
+            <!-- 6. Prohibited Activities -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">6</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section6-title') }}</h2>
+                </div>
+                <ol class="space-y-2 text-white/60 text-sm list-decimal list-inside marker:text-red-400">
+                    <li>{{ t8.t('terms.section6-li1') }}</li>
+                    <li>{{ t8.t('terms.section6-li2') }}</li>
+                    <li>{{ t8.t('terms.section6-li3') }}</li>
+                    <li>{{ t8.t('terms.section6-li4') }}</li>
+                </ol>
+            </article>
+
+            <!-- 7. Intellectual Property -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">7</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section7-title') }}</h2>
+                </div>
+                <p class="text-white/60 text-sm leading-relaxed">{{ t8.t('terms.section7-body') }}</p>
+            </article>
+
+            <!-- 8. Termination -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">8</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section8-title') }}</h2>
+                </div>
+                <ul class="space-y-2 text-white/60 text-sm">
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section8-li1') }}</span></li>
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section8-li2') }}</span></li>
+                    <li class="flex gap-2"><span class="text-red-400 shrink-0 mt-0.5">•</span><span>{{ t8.t('terms.section8-li3') }}</span></li>
+                </ul>
+            </article>
+
+            <!-- 9. Privacy Policy (full width) -->
+            <article class="md:col-span-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">9</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section9-title') }}</h2>
+                </div>
+                <div class="space-y-6 text-white/60 text-sm">
+                    <section>
+                        <h3 class="text-white font-semibold mb-2">9.1 {{ t8.t('terms.section9-1-title') }}</h3>
+                        <ul class="space-y-1.5">
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-1-li1') }}</span></li>
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-1-li2') }}</span></li>
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-1-li3') }}</span></li>
+                        </ul>
+                    </section>
+                    <section>
+                        <h3 class="text-white font-semibold mb-2">9.2 {{ t8.t('terms.section9-2-title') }}</h3>
+                        <ul class="space-y-1.5">
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-2-li1') }}</span></li>
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-2-li2') }}</span></li>
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-2-li3') }}</span></li>
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-2-li4') }}</span></li>
+                        </ul>
+                    </section>
+                    <section>
+                        <h3 class="text-white font-semibold mb-2">9.3 {{ t8.t('terms.section9-3-title') }}</h3>
+                        <ul class="space-y-1.5">
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-3-li1') }}</span></li>
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-3-li2') }}</span></li>
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-3-li3') }}</span></li>
+                        </ul>
+                    </section>
+                    <section>
+                        <h3 class="text-white font-semibold mb-2">9.4 {{ t8.t('terms.section9-4-title') }}</h3>
+                        <ul class="space-y-1.5">
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-4-li1') }}</span></li>
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-4-li2') }}</span></li>
+                            <li class="flex gap-2"><span class="text-red-400 shrink-0">•</span><span>{{ t8.t('terms.section9-4-li3') }}</span></li>
+                        </ul>
+                    </section>
+                    <section>
+                        <h3 class="text-white font-semibold mb-2">9.5 {{ t8.t('terms.section9-5-title') }}</h3>
+                        <p>{{ t8.t('terms.section9-5-body') }}</p>
+                    </section>
+                </div>
+            </article>
+
+            <!-- 10. Security -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">10</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section10-title') }}</h2>
+                </div>
+                <p class="text-white/60 text-sm leading-relaxed">{{ t8.t('terms.section10-body') }}</p>
+            </article>
+
+            <!-- 11. Changes -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">11</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section11-title') }}</h2>
+                </div>
+                <p class="text-white/60 text-sm leading-relaxed">{{ t8.t('terms.section11-body') }}</p>
+            </article>
+
+            <!-- 12. Contact Us -->
+            <article class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 hover:bg-white/[0.07] transition-all duration-300 ease-in-out hover:border-red-600/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-600/20 text-red-400 text-sm font-bold">12</span>
+                    <h2 class="text-white font-bold text-lg">{{ t8.t('terms.section12-title') }}</h2>
+                </div>
+                <div class="space-y-2 text-white/60 text-sm">
+                    <p>{{ t8.t('terms.section12-body') }}</p>
+                    <p class="text-white font-medium">support@cineverse.com</p>
+                    <p class="text-white font-medium">+53 54407111</p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Accept Button -->
+        <div class="flex justify-center mt-10 terms-accept">
+            <a routerLink="/create-account"
+               class="inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-red-700 via-red-600 to-red-800
+                      text-white font-bold rounded-xl shadow-lg border border-red-900/50
+transition-all duration-300 ease-in-out
+                       hover:scale-105 hover:shadow-red-500/30 hover:text-yellow-300
+                       active:scale-[0.98] cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                </svg>
+                {{ t8.t('terms.accept') }}
+            </a>
+        </div>
+    </div>
+</div>

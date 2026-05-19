@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  background: #141414;
+  min-height: 100vh;
+  scroll-behavior: smooth;
+}
+
+.hero-bg {
+  transition: background-image 1s ease-in-out;
+}
+
+.hero-overlay {
+  background:
+    /* Top: degradado suave desde el header */
+    linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, transparent 18%),
+    /* Bottom: fundido hacia el contenido */
+    linear-gradient(180deg, transparent 50%, rgba(20, 20, 20, 0.4) 70%, #141414 100%),
+    /* Left: spotlight — zona de contenido más clara */
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.15) 40%, rgba(0, 0, 0, 0.4) 70%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+.hero-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 50% at 15% 55%,
+    transparent 0%,
+    rgba(0, 0, 0, 0.15) 40%,
+    rgba(0, 0, 0, 0.45) 70%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+  pointer-events: none;
+}
+
+.hero-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 50% 30% at 75% 55%,
+    rgba(255, 180, 100, 0.03) 0%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+.content-area > * {
+  animation: panelFadeIn 0.6s ease-out both;
+}
+
+.content-area > *:nth-child(1) { animation-delay: 0.05s; }
+.content-area > *:nth-child(2) { animation-delay: 0.15s; }
+.content-area > *:nth-child(3) { animation-delay: 0.25s; }
+.content-area > *:nth-child(4) { animation-delay: 0.35s; }
+
+@keyframes panelFadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-content {
+  animation: heroFadeIn 0.8s ease-out both;
+}
+
+@keyframes heroFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Info expandible ── */
+.info-expand {
+  max-width: 600px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-area > * { animation: none; }
+  .hero-content { animation: none; }
+}

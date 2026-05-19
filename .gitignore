@@ -1,5 +1,11 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
+# Gentle AI tooling
+.atl/
+
+# Windows artifact
+NUL
+
 # Compiled output
 /dist
 /tmp

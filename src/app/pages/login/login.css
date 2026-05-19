@@ -1,0 +1,10 @@
+:host {
+  display: block;
+  background: #141414;
+  min-height: 100vh;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

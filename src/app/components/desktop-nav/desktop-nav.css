@@ -1,0 +1,18 @@
+/* ── Indicador activo con barra roja (pseudo-elemento) ── */
+.nav-link-active {
+  color: white !important;
+  font-weight: 600 !important;
+}
+
+.nav-link-active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 2px;
+  background: #e50914;
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(229, 9, 20, 0.5);
+}

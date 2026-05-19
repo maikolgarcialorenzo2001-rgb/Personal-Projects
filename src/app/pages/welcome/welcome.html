@@ -1,0 +1,46 @@
+<!-- Top logo -->
+<div class="fixed top-0 left-0 right-0 px-8 md:px-16 py-4 z-50 bg-gradient-to-b from-black/80 via-black/40 to-transparent">
+  <app-logo></app-logo>
+</div>
+
+<!-- Hero -->
+<div class="relative h-screen w-screen overflow-hidden">
+  <!-- Background image -->
+  <div class="absolute inset-0 bg-[url('/assets/img/hero.jpg')] bg-cover bg-center bg-no-repeat scale-105"></div>
+
+  <!-- Cinematic multi-layer overlay -->
+  <div class="absolute inset-0 z-1" style="background:
+    linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 25%),
+    linear-gradient(180deg, transparent 50%, rgba(20,20,20,0.6) 75%, #141414 100%),
+    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0.6) 100%);">
+  </div>
+
+  <!-- Radial spotlight -->
+  <div class="absolute inset-0 z-1" style="background: radial-gradient(ellipse 70% 60% at 20% 50%, transparent 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.6) 100%); pointer-events: none"></div>
+
+  <!-- Hero content -->
+  <div class="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 welcome-hero">
+    <h1 class="text-white font-black text-4xl sm:text-5xl md:text-7xl lg:text-8xl tracking-tight drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] leading-tight mb-4 sm:mb-6">
+      Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-300">CineVerse</span>
+    </h1>
+    <p class="text-white/70 text-lg md:text-xl max-w-2xl drop-shadow-[0_2px_15px_rgba(0,0,0,0.5)] mb-10">
+      Unlimited movies, TV shows, and more. Watch anywhere. Cancel anytime.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4">
+      <a routerLink="/create-account"
+         class="group px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold text-lg rounded-lg
+                transition-all duration-300 ease-in-out hover:scale-105
+                hover:shadow-[0_0_30px_rgba(229,9,20,0.4)]">
+        {{ t8.t('welcome.get-started') }}
+      </a>
+      <a routerLink="/login"
+         class="px-8 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold text-lg rounded-lg border border-white/20
+                transition-all duration-300 ease-in-out hover:scale-105">
+        {{ t8.t('welcome.sign-in') }}
+      </a>
+    </div>
+  </div>
+
+  <!-- Bottom fade -->
+  <div class="absolute bottom-0 left-0 right-0 h-32 z-10 bg-gradient-to-t from-[#141414] to-transparent"></div>
+</div>
