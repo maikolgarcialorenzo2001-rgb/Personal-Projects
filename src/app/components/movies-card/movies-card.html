@@ -8,7 +8,7 @@
     class="block w-full aspect-[2/3] object-cover rounded-lg
             transition-[filter,brightness] duration-300 ease-in-out
            group-hover:brightness-50 group-focus-visible:brightness-50"
-    [src]="movie.poster_path ? 'https://image.tmdb.org/t/p/w500' + movie.poster_path : '/assets/fallback.jpg'"
+    [src]="movie.poster_path ? 'https://image.tmdb.org/t/p/w500' + movie.poster_path : '/assets/fallback.svg'"
     [alt]="getTitle()"
     loading="lazy"
   />

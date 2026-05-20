@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0f0f1a"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="url(#bg)"/>
+  <g transform="translate(110,180)" fill="none" stroke="#3a3a5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="0" y="0" width="80" height="60" rx="4"/>
+    <rect x="8" y="8" width="64" height="44" rx="2"/>
+    <circle cx="40" cy="30" r="10"/>
+    <polygon points="37,24 37,36 47,30" fill="#3a3a5c" stroke="none"/>
+  </g>
+  <text x="150" y="280" text-anchor="middle" fill="#4a4a6a" font-family="system-ui,sans-serif" font-size="12">No poster available</text>
+</svg>
