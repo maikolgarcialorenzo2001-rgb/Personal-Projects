@@ -23,21 +23,22 @@ export class TmdbService {
   private http = inject(HttpClient);
   private translate = inject(TranslateService);
 
-  private apiUrl = environment.tmdbApiUrl;
-  private apiKey = environment.tmdbApiKey;
+  // All requests go through the server-side proxy — API key never leaves the server
+  private proxyUrl = environment.tmdbApiProxyUrl;
 
   /** TMDB language code based on current app language */
   private get tmdbLang(): string {
     return this.translate.lang() === 'es' ? 'es-ES' : 'en-EN';
   }
 
+  /** Query params without API key — proxy injects it server-side */
   private get baseParams(): string {
-    return `api_key=${this.apiKey}&language=${this.tmdbLang}`;
+    return `language=${this.tmdbLang}`;
   }
 
   /** Params without language — for search without language bias */
   private get searchParams(): string {
-    return `api_key=${this.apiKey}`;
+    return '';
   }
 
   /** Merge two search responses, deduplicating by ID and preferring primary data */
@@ -67,7 +68,7 @@ export class TmdbService {
 
   getPopularMovies(): Observable<TmdbPaginatedResponse<TmdbMovieResult>> {
     return this.http.get<TmdbPaginatedResponse<TmdbMovieResult>>(
-      `${this.apiUrl}/movie/popular?${this.baseParams}`,
+      `${this.proxyUrl}/movie/popular?${this.baseParams}`,
     );
   }
 
@@ -78,47 +79,47 @@ export class TmdbService {
     if (isSpanish) {
       return forkJoin({
         spanish: this.http.get<TmdbPaginatedResponse<TmdbMovieResult>>(
-          `${this.apiUrl}/search/movie?${this.baseParams}&query=${encodeURIComponent(query)}${pageParam}`,
+          `${this.proxyUrl}/search/movie?${this.baseParams}&query=${encodeURIComponent(query)}${pageParam}`,
         ),
         english: this.http.get<TmdbPaginatedResponse<TmdbMovieResult>>(
-          `${this.apiUrl}/search/movie?${this.searchParams}&query=${encodeURIComponent(query)}${pageParam}`,
+          `${this.proxyUrl}/search/movie?${this.searchParams ? this.searchParams + '&' : ''}query=${encodeURIComponent(query)}${pageParam}`,
         ),
       }).pipe(map(({ spanish, english }) => this._mergeResults(spanish, english)));
     }
 
-    const url = `${this.apiUrl}/search/movie?${this.baseParams}&query=${encodeURIComponent(query)}${pageParam}`;
+    const url = `${this.proxyUrl}/search/movie?${this.baseParams}&query=${encodeURIComponent(query)}${pageParam}`;
     return this.http.get<TmdbPaginatedResponse<TmdbMovieResult>>(url);
   }
 
   getMovieDetails(id: number): Observable<TmdbFullDetail> {
-    return this.http.get<TmdbFullDetail>(`${this.apiUrl}/movie/${id}?${this.baseParams}`);
+    return this.http.get<TmdbFullDetail>(`${this.proxyUrl}/movie/${id}?${this.baseParams}`);
   }
 
   getTvDetails(id: number): Observable<TmdbFullDetail> {
-    return this.http.get<TmdbFullDetail>(`${this.apiUrl}/tv/${id}?${this.baseParams}`);
+    return this.http.get<TmdbFullDetail>(`${this.proxyUrl}/tv/${id}?${this.baseParams}`);
   }
 
   getPopularAnimations(): Observable<TmdbPaginatedResponse<TmdbMovieResult>> {
     return this.http.get<TmdbPaginatedResponse<TmdbMovieResult>>(
-      `${this.apiUrl}/discover/movie?${this.baseParams}&sort_by=popularity.desc&with_genres=16`,
+      `${this.proxyUrl}/discover/movie?${this.baseParams}&sort_by=popularity.desc&with_genres=16`,
     );
   }
 
   getPopularSeries(): Observable<TmdbPaginatedResponse<TmdbTvResult>> {
     return this.http.get<TmdbPaginatedResponse<TmdbTvResult>>(
-      `${this.apiUrl}/tv/popular?${this.baseParams}`,
+      `${this.proxyUrl}/tv/popular?${this.baseParams}`,
     );
   }
 
   getPopularRealityShows(): Observable<TmdbPaginatedResponse<TmdbTvResult>> {
     return this.http.get<TmdbPaginatedResponse<TmdbTvResult>>(
-      `${this.apiUrl}/discover/tv?${this.baseParams}&sort_by=popularity.desc&with_genres=10764`,
+      `${this.proxyUrl}/discover/tv?${this.baseParams}&sort_by=popularity.desc&with_genres=10764`,
     );
   }
 
   getTrendingAll(): Observable<TmdbPaginatedResponse<TmdbContent>> {
     return this.http.get<TmdbPaginatedResponse<TmdbContent>>(
-      `${this.apiUrl}/trending/all/week?${this.baseParams}`,
+      `${this.proxyUrl}/trending/all/week?${this.baseParams}`,
     );
   }
 
@@ -128,74 +129,74 @@ export class TmdbService {
     if (isSpanish) {
       return forkJoin({
         spanish: this.http.get<TmdbPaginatedResponse<TmdbContent>>(
-          `${this.apiUrl}/search/multi?${this.baseParams}&query=${encodeURIComponent(query)}&page=1`,
+          `${this.proxyUrl}/search/multi?${this.baseParams}&query=${encodeURIComponent(query)}&page=1`,
         ),
         english: this.http.get<TmdbPaginatedResponse<TmdbContent>>(
-          `${this.apiUrl}/search/multi?${this.searchParams}&query=${encodeURIComponent(query)}&page=1`,
+          `${this.proxyUrl}/search/multi?${this.searchParams ? this.searchParams + '&' : ''}query=${encodeURIComponent(query)}&page=1`,
         ),
       }).pipe(map(({ spanish, english }) => this._mergeResults(spanish, english)));
     }
 
     return this.http.get<TmdbPaginatedResponse<TmdbContent>>(
-      `${this.apiUrl}/search/multi?${this.baseParams}&query=${encodeURIComponent(query)}&page=1`,
+      `${this.proxyUrl}/search/multi?${this.baseParams}&query=${encodeURIComponent(query)}&page=1`,
     );
   }
 
   getMovieGenres(): Observable<{ genres: TmdbGenre[] }> {
     return this.http.get<{ genres: TmdbGenre[] }>(
-      `${this.apiUrl}/genre/movie/list?${this.baseParams}`,
+      `${this.proxyUrl}/genre/movie/list?${this.baseParams}`,
     );
   }
 
   getTvGenres(): Observable<{ genres: TmdbGenre[] }> {
     return this.http.get<{ genres: TmdbGenre[] }>(
-      `${this.apiUrl}/genre/tv/list?${this.baseParams}`,
+      `${this.proxyUrl}/genre/tv/list?${this.baseParams}`,
     );
   }
 
   discoverMovies(params: string): Observable<TmdbPaginatedResponse<TmdbMovieResult>> {
     return this.http.get<TmdbPaginatedResponse<TmdbMovieResult>>(
-      `${this.apiUrl}/discover/movie?${this.baseParams}&${params}`,
+      `${this.proxyUrl}/discover/movie?${this.baseParams}&${params}`,
     );
   }
 
   discoverTv(params: string): Observable<TmdbPaginatedResponse<TmdbTvResult>> {
     return this.http.get<TmdbPaginatedResponse<TmdbTvResult>>(
-      `${this.apiUrl}/discover/tv?${this.baseParams}&${params}`,
+      `${this.proxyUrl}/discover/tv?${this.baseParams}&${params}`,
     );
   }
 
   getMovieCredits(id: number): Observable<TmdbCreditsResponse> {
     return this.http.get<TmdbCreditsResponse>(
-      `${this.apiUrl}/movie/${id}/credits?${this.baseParams}`,
+      `${this.proxyUrl}/movie/${id}/credits?${this.baseParams}`,
     );
   }
 
   getTvCredits(id: number): Observable<TmdbCreditsResponse> {
-    return this.http.get<TmdbCreditsResponse>(`${this.apiUrl}/tv/${id}/credits?${this.baseParams}`);
+    return this.http.get<TmdbCreditsResponse>(`${this.proxyUrl}/tv/${id}/credits?${this.baseParams}`);
   }
 
   getMovieVideos(id: number): Observable<{ results: TmdbVideoResult[] }> {
     return this.http.get<{ results: TmdbVideoResult[] }>(
-      `${this.apiUrl}/movie/${id}/videos?${this.baseParams}`,
+      `${this.proxyUrl}/movie/${id}/videos?${this.baseParams}`,
     );
   }
 
   getTvVideos(id: number): Observable<{ results: TmdbVideoResult[] }> {
     return this.http.get<{ results: TmdbVideoResult[] }>(
-      `${this.apiUrl}/tv/${id}/videos?${this.baseParams}`,
+      `${this.proxyUrl}/tv/${id}/videos?${this.baseParams}`,
     );
   }
 
   getMovieFull(id: number): Observable<TmdbFullDetail> {
     return this.http.get<TmdbFullDetail>(
-      `${this.apiUrl}/movie/${id}?${this.baseParams}&append_to_response=credits,videos`,
+      `${this.proxyUrl}/movie/${id}?${this.baseParams}&append_to_response=credits,videos`,
     );
   }
 
   getTvFull(id: number): Observable<TmdbFullDetail> {
     return this.http.get<TmdbFullDetail>(
-      `${this.apiUrl}/tv/${id}?${this.baseParams}&append_to_response=credits,videos`,
+      `${this.proxyUrl}/tv/${id}?${this.baseParams}&append_to_response=credits,videos`,
     );
   }
 }

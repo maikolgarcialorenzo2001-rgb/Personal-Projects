@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { createClient, SupabaseClient, AuthResponse, Session } from '@supabase/supabase-js';
-import { environment } from '../../environments/environment';
+import { RUNTIME_ENV_CONFIG } from './env-config';
 import type { Profile } from '../models/user';
 
 @Injectable({
@@ -8,15 +8,18 @@ import type { Profile } from '../models/user';
 })
 export class SupabaseService {
   private _client: SupabaseClient | null = null;
+  private runtimeEnv = inject(RUNTIME_ENV_CONFIG);
 
   get client(): SupabaseClient {
     if (!this._client) {
-      if (!environment.supabaseUrl || !environment.supabaseAnonKey) {
+      const url = this.runtimeEnv.supabaseUrl;
+      const key = this.runtimeEnv.supabaseAnonKey;
+      if (!url || !key) {
         throw new Error(
-          'Supabase no está configurado. Agregá supabaseUrl y supabaseAnonKey en src/environments/environment.ts'
+          'Supabase no está configurado. Set RUNTIME_ENV_CONFIG supabaseUrl and supabaseAnonKey at bootstrap.'
         );
       }
-      this._client = createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
+      this._client = createClient(url, key, {
         auth: {
           autoRefreshToken: true,
           persistSession: true,
@@ -27,7 +30,7 @@ export class SupabaseService {
   }
 
   get isReady(): boolean {
-    return !!(environment.supabaseUrl && environment.supabaseAnonKey);
+    return !!(this.runtimeEnv.supabaseUrl && this.runtimeEnv.supabaseAnonKey);
   }
 
   async signUp(email: string, password: string): Promise<AuthResponse> {

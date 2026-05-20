@@ -23,11 +23,10 @@ const translateMock = {
   langChange$: { subscribe: () => ({ unsubscribe: () => undefined }) },
 };
 
-describe('TmdbService — typed responses', () => {
+describe('TmdbService — typed responses (proxy URLs)', () => {
   let service: TmdbService;
   let httpMock: HttpTestingController;
-  const apiUrl = 'https://api.themoviedb.org/3';
-  const apiKey = 'test-key';
+  const proxyUrl = '/api/tmdb';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -42,8 +41,7 @@ describe('TmdbService — typed responses', () => {
     httpMock = TestBed.inject(HttpTestingController);
 
     // Patch private properties (environment is sealed at build time)
-    (service as any).apiUrl = apiUrl;
-    (service as any).apiKey = apiKey;
+    (service as any).proxyUrl = proxyUrl;
     (service as any).translate = translateMock;
   });
 
@@ -445,6 +443,26 @@ describe('TmdbService — typed responses', () => {
       );
       expect(result.name).toBe('Full Series');
       expect(result.created_by?.[0].name).toBe('Creator');
+    });
+  });
+
+  describe('proxy URL construction', () => {
+    it('should use /api/tmdb proxy URL, not direct TMDB URL', () => {
+      let result: any;
+      service.getPopularMovies().subscribe((v) => (result = v));
+      const req = httpMock.expectOne((r) => r.url.startsWith('/api/tmdb'));
+      req.flush({ page: 1, results: [], total_pages: 1, total_results: 0 });
+      expect(req.request.url).toContain('/api/tmdb');
+      expect(req.request.url).not.toContain('api.themoviedb.org');
+      expect(req.request.url).not.toContain('api_key');
+    });
+
+    it('should NOT include api_key in any request', () => {
+      let result: any;
+      service.getMovieDetails(42).subscribe((v) => (result = v));
+      const req = httpMock.expectOne((r) => r.url.includes('movie/42'));
+      req.flush({ id: 42, title: 'Test' });
+      expect(req.request.url).not.toContain('api_key');
     });
   });
 });
