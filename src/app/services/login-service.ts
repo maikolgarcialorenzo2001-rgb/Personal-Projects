@@ -133,6 +133,8 @@ export class LoginService {
     this.recoveryMode.set(false);
   }
 
+  // TODO: Requires payment integration (Stripe/PayPal) before going live.
+  // Currently a cosmetic toggle — does NOT process payments or validate subscriptions.
   togglePremium(): void {
     this.premiumStatus.update((v) => !v);
   }
