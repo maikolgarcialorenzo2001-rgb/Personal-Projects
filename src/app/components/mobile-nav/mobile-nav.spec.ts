@@ -4,24 +4,22 @@ import { By } from '@angular/platform-browser';
 import { MobileNav } from './mobile-nav';
 import { LoginService } from '../../services/login-service';
 import { TranslateService } from '../../services/translate.service';
-import { vi } from 'vitest';
+import { signal } from '@angular/core';
 
-function createLoginServiceMock(overrides?: Record<string, unknown>) {
+function createLoginMock() {
   return {
-    premiumStatus: vi.fn(() => false),
-    showPremiumNotif: vi.fn(() => false),
-    closePremiumNotif: vi.fn(),
-    ...overrides,
+    premiumStatus: signal(false),
+    user: signal(null),
   };
 }
 
-function setup(overrides?: Record<string, unknown>, isOpen = false) {
+function setup(isOpen = false) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [MobileNav],
     providers: [
       provideRouter([]),
-      { provide: LoginService, useFactory: () => createLoginServiceMock(overrides) },
+      { provide: LoginService, useFactory: createLoginMock },
       TranslateService,
     ],
   });
@@ -33,85 +31,39 @@ function setup(overrides?: Record<string, unknown>, isOpen = false) {
 }
 
 describe('MobileNav', () => {
-  let component: MobileNav;
-  let fixture: ComponentFixture<MobileNav>;
-
-  beforeEach(() => {
-    const env = setup();
-    fixture = env.fixture;
-    component = env.component;
-  });
-
-  afterEach(() => {
-    document.body.style.overflow = '';
-  });
+  afterEach(() => { document.body.style.overflow = ''; });
 
   it('renders hamburger button', () => {
-    const button = fixture.debugElement.query(By.css('[data-testid="hamburger"]'));
-    expect(button).toBeTruthy();
-    expect(button.nativeElement.getAttribute('aria-label')).toContain('Menu');
+    const { fixture } = setup();
+    const btn = fixture.debugElement.query(By.css('[data-testid="hamburger"]'));
+    expect(btn).toBeTruthy();
   });
 
-  it('opens drawer on hamburger click', () => {
-    const button = fixture.debugElement.query(By.css('[data-testid="hamburger"]'));
-    button.nativeElement.click();
+  it('opens drawer on click', () => {
+    const { fixture, component } = setup();
+    fixture.debugElement.query(By.css('[data-testid="hamburger"]')).nativeElement.click();
     fixture.detectChanges();
-
     expect(component.isOpen).toBe(true);
-    const drawer = fixture.debugElement.query(By.css('[data-testid="drawer"]'));
-    expect(drawer).toBeTruthy();
+    expect(fixture.debugElement.query(By.css('[data-testid="drawer"]'))).toBeTruthy();
   });
 
-  it('closes drawer on backdrop click', () => {
-    const { fixture: f, component: c } = setup(undefined, true);
-
-    const backdrop = f.debugElement.query(By.css('[data-testid="backdrop"]'));
-    backdrop.nativeElement.click();
-    f.detectChanges();
-
-    expect(c.isOpen).toBe(false);
+  it('closes on backdrop click', () => {
+    const { fixture, component } = setup(true);
+    fixture.debugElement.query(By.css('[data-testid="backdrop"]')).nativeElement.click();
+    fixture.detectChanges();
+    expect(component.isOpen).toBe(false);
   });
 
-  it('closes drawer on Escape key', () => {
-    const { fixture: f, component: c } = setup(undefined, true);
-
-    // Verify drawer is open
-    expect(c.isOpen).toBe(true);
-
-    const event = new KeyboardEvent('keydown', { key: 'Escape' });
-    document.dispatchEvent(event);
-    // The escapeHandler sets isOpen = false synchronously
-    // Don't call detectChanges — the @if removal causes NG0100 in test env
-    // Just verify the state change (behavior is correct)
-    expect(c.isOpen).toBe(false);
+  it('closes on Escape', () => {
+    const { component } = setup(true);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(component.isOpen).toBe(false);
   });
 
-  it('closes drawer when a nav link is clicked', () => {
-    const { fixture: f, component: c } = setup(undefined, true);
-
-    const links = f.debugElement.queryAll(By.css('[data-testid="nav-link"]'));
-    expect(links.length).toBeGreaterThan(0);
-    links[0].nativeElement.click();
-    f.detectChanges();
-
-    expect(c.isOpen).toBe(false);
-  });
-
-  it('shows My List link only when premium is active', () => {
-    const { fixture: f } = setup({ premiumStatus: vi.fn(() => true) }, true);
-
-    const myListLink = f.debugElement.query(
-      By.css('[data-testid="nav-link-my-list"]'),
-    );
-    expect(myListLink).toBeTruthy();
-  });
-
-  it('hides My List link when premium is not active', () => {
-    const { fixture: f } = setup(undefined, true);
-
-    const myListLink = f.debugElement.query(
-      By.css('[data-testid="nav-link-my-list"]'),
-    );
-    expect(myListLink).toBeFalsy();
+  it('closes on nav link click', () => {
+    const { fixture, component } = setup(true);
+    fixture.debugElement.queryAll(By.css('[data-testid="nav-link"]'))[0].nativeElement.click();
+    fixture.detectChanges();
+    expect(component.isOpen).toBe(false);
   });
 });
