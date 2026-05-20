@@ -39,6 +39,8 @@ export class LoginService {
         if (session?.user) {
           this.logedStatus.set(true);
           this.isLoading.set(false);
+          // Reset loading guard so a new user's profile always loads
+          this._profileLoading = false;
           // Profile in background — no await to avoid blocking the callback
           this._loadProfile(session.user.id);
         } else {
@@ -48,6 +50,8 @@ export class LoginService {
         this.recoveryMode.set(true);
         this.isLoading.set(false);
       } else if (event === 'SIGNED_OUT') {
+        // Clear any in-flight profile load so a new login isn't blocked
+        this._profileLoading = false;
         this.user.set(null);
         this.logedStatus.set(false);
         this.recoveryMode.set(false);
