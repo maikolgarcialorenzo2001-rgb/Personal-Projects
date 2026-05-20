@@ -1,9 +1,13 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, DestroyRef, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgClass } from '@angular/common';
 import { TranslateService, Lang } from '../../services/translate.service';
 import { LoginService } from '../../services/login-service';
-import { UserSettingsService, SubtitleSize, VideoQuality } from '../../services/user-settings.service';
+import {
+  UserSettingsService,
+  SubtitleSize,
+  VideoQuality,
+} from '../../services/user-settings.service';
 
 @Component({
   selector: 'app-settings',
@@ -12,16 +16,15 @@ import { UserSettingsService, SubtitleSize, VideoQuality } from '../../services/
   styleUrl: './settings.css',
 })
 export class Settings {
+  t8 = inject(TranslateService);
+  loginService = inject(LoginService);
+  us = inject(UserSettingsService);
+
+  private destroyRef = inject(DestroyRef);
   saved = signal(false);
   deleteModalOpen = signal(false);
   deleteConfirmText = signal('');
   deleting = signal(false);
-
-  constructor(
-    public t8: TranslateService,
-    public loginService: LoginService,
-    public us: UserSettingsService,
-  ) {}
 
   setLang(l: Lang) {
     this.t8.setLang(l);
@@ -50,7 +53,13 @@ export class Settings {
 
   private _showSaved() {
     this.saved.set(true);
-    setTimeout(() => this.saved.set(false), 2500);
+    const timer = setTimeout(() => this.saved.set(false), 2500);
+    this.destroyRef.onDestroy(() => clearTimeout(timer));
+  }
+
+  /** Typed event handler for delete confirm input — eliminates $any cast in template */
+  onDeleteConfirmInput(event: Event) {
+    this.deleteConfirmText.set((event.target as HTMLInputElement).value);
   }
 
   openDeleteModal() {

@@ -1,7 +1,7 @@
 <div class="filter-bar flex items-center gap-2 px-[4%] py-3 overflow-x-auto bg-[#141414] border-b border-white/5">
 
   <!-- ═══ Search input con autocomplete ═══ -->
-  <div class="search-wrapper relative shrink-0">
+  <div #searchWrapper class="search-wrapper relative shrink-0">
     <div class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/5
                 transition-all duration-200 focus-within:border-red-500/30 focus-within:bg-red-600/[0.04]">
       <svg class="w-3.5 h-3.5 shrink-0 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -10,8 +10,9 @@
       <input #searchField
              type="text"
              placeholder="{{ t8.t('header.search') }}"
+             [attr.aria-label]="t8.t('header.search')"
              (click)="onSearchClick()"
-             (input)="onSearchInput(($any($event.target)).value)"
+             (input)="onSearchInputEvent($event)"
              (keydown)="onSearchKeydown($event)"
              class="w-[140px] md:w-[200px] bg-transparent text-white text-xs placeholder-white/30
                     outline-none border-none p-0 m-0">
@@ -29,7 +30,9 @@
 
   <!-- ═══ Genre Dropdown ═══ -->
   <div class="shrink-0">
-    <button data-drop="genre" (click)="toggleDropdown('genre')"
+    <button #dropTarget data-drop="genre" (click)="toggleDropdown('genre')"
+            [attr.aria-expanded]="isOpen('genre')"
+            aria-haspopup="listbox"
             class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-all duration-200 cursor-pointer whitespace-nowrap"
             [ngClass]="openDropdown() === 'genre'
               ? 'border-red-500/50 bg-red-600/10 text-white'
@@ -47,7 +50,9 @@
 
   <!-- ═══ Sort Dropdown ═══ -->
   <div class="shrink-0">
-    <button data-drop="sort" (click)="toggleDropdown('sort')"
+    <button #dropTarget data-drop="sort" (click)="toggleDropdown('sort')"
+            [attr.aria-expanded]="isOpen('sort')"
+            aria-haspopup="listbox"
             class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-all duration-200 cursor-pointer whitespace-nowrap"
             [ngClass]="openDropdown() === 'sort'
               ? 'border-red-500/50 bg-red-600/10 text-white'
@@ -65,7 +70,9 @@
 
   <!-- ═══ Year Dropdown ═══ -->
   <div class="shrink-0">
-    <button data-drop="year" (click)="toggleDropdown('year')"
+    <button #dropTarget data-drop="year" (click)="toggleDropdown('year')"
+            [attr.aria-expanded]="isOpen('year')"
+            aria-haspopup="listbox"
             class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-all duration-200 cursor-pointer whitespace-nowrap"
             [ngClass]="openDropdown() === 'year'
               ? 'border-red-500/50 bg-red-600/10 text-white'
@@ -111,14 +118,18 @@
 <!-- ═══ Fixed-position suggestions dropdown ═══ -->
 @if (showSuggestions() && suggestions().length > 0) {
   @if (suggestPos(); as pos) {
-    <div class="fixed z-[9999]"
-         [style.top.px]="pos.top"
-         [style.left.px]="pos.left"
-         [style.width.px]="pos.width"
-         (click)="$event.stopPropagation()">
-      <div class="bg-[#1a1a2e]/95 backdrop-blur-2xl border border-white/10 rounded-xl py-1.5
-                  shadow-[0_12px_40px_rgba(0,0,0,0.6)] animate-[fadeUp_0.15s_ease-out]
-                  max-h-72 overflow-y-auto">
+     <div class="fixed z-[9999]"
+          [style.top.px]="pos.top"
+          [style.left.px]="pos.left"
+          [style.width.px]="pos.width"
+          (click)="$event.stopPropagation()"
+          (keydown.enter)="$event.stopPropagation()"
+          tabindex="-1">
+       <div class="bg-[#1a1a2e]/95 backdrop-blur-2xl border border-white/10 rounded-xl py-1.5
+                   shadow-[0_12px_40px_rgba(0,0,0,0.6)] animate-[fadeUp_0.15s_ease-out]
+                   max-h-72 overflow-y-auto"
+            role="listbox"
+            aria-label="Search suggestions">
         @for (item of suggestions(); track item.id; let i = $index) {
           <button (click)="selectSuggestion(item)"
                   (mouseenter)="selectedIndex.set(i)"
@@ -137,10 +148,10 @@
               </div>
             }
             <div class="flex flex-col min-w-0">
-              <span class="suggestion-title">{{ item.title || item.name || '—' }}</span>
+              <span class="suggestion-title">{{ getContentTitle(item) }}</span>
               <div class="flex items-center gap-2 text-[0.6rem] text-white/40">
-                <span>{{ (item.release_date || item.first_air_date)?.substring(0, 4) || '—' }}</span>
-                <span class="suggestion-badge">{{ item.media_type === 'movie' ? 'Película' : 'Serie' }}</span>
+                <span>{{ getContentYear(item) }}</span>
+                <span class="suggestion-badge">{{ getContentMediaLabel(item) }}</span>
               </div>
             </div>
           </button>
@@ -153,17 +164,21 @@
 <!-- ═══ Fixed-position dropdown overlay ═══ -->
 @if (openDropdown(); as id) {
   @if (dropPos(); as pos) {
-    <div class="fixed z-[9999]"
-         [style.top.px]="pos.top"
-         [style.left.px]="pos.left"
-         [style.width.px]="pos.width"
-         (click)="$event.stopPropagation()">
+     <div class="fixed z-[9999]"
+          [style.top.px]="pos.top"
+          [style.left.px]="pos.left"
+          [style.width.px]="pos.width"
+          (click)="$event.stopPropagation()"
+          (keydown.enter)="$event.stopPropagation()"
+          tabindex="-1">
 
       @if (id === 'genre') {
         <div class="bg-[#1a1a2e]/95 backdrop-blur-2xl border border-white/10 rounded-xl py-1.5
                     shadow-[0_12px_40px_rgba(0,0,0,0.6)] animate-[fadeUp_0.15s_ease-out]
                     max-h-60 overflow-y-auto"
-             [style.min-width.px]="pos.width">
+             [style.min-width.px]="pos.width"
+             role="listbox"
+             [attr.aria-label]="t8.t('filter.all-genres')">
           <button (click)="selectGenre(null)"
                   class="w-full flex items-center gap-2 px-4 py-2 text-sm text-left transition-all duration-150 cursor-pointer"
                   [ngClass]="engine.genreId() === null
@@ -197,7 +212,9 @@
       @if (id === 'sort') {
         <div class="bg-[#1a1a2e]/95 backdrop-blur-2xl border border-white/10 rounded-xl py-1.5
                     shadow-[0_12px_40px_rgba(0,0,0,0.6)] animate-[fadeUp_0.15s_ease-out]"
-             [style.min-width.px]="pos.width">
+             [style.min-width.px]="pos.width"
+             role="listbox"
+             aria-label="Sort options">
           @for (opt of sortOptions; track opt.value) {
             <button (click)="selectSortBy(opt.value)"
                     class="w-full flex items-center justify-between px-4 py-2 text-sm text-left transition-all duration-150 cursor-pointer"
@@ -220,7 +237,9 @@
         <div class="bg-[#1a1a2e]/95 backdrop-blur-2xl border border-white/10 rounded-xl py-1.5
                     shadow-[0_12px_40px_rgba(0,0,0,0.6)] animate-[fadeUp_0.15s_ease-out]
                     max-h-60 overflow-y-auto"
-             [style.min-width.px]="pos.width">
+             [style.min-width.px]="pos.width"
+             role="listbox"
+             [attr.aria-label]="t8.t('filter.all-years')">
           <button (click)="selectYear(null)"
                   class="w-full flex items-center justify-between px-4 py-2 text-sm text-left transition-all duration-150 cursor-pointer"
                   [ngClass]="engine.year() === null

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TermsService } from '../../services/terms-service';
 import { TranslateService } from '../../services/translate.service';
@@ -10,10 +10,8 @@ import { TranslateService } from '../../services/translate.service';
   styleUrl: './terms.css',
 })
 export class Terms implements OnInit {
-  constructor(
-    private termsService: TermsService,
-    public t8: TranslateService,
-  ) {}
+  private termsService = inject(TermsService);
+  t8 = inject(TranslateService);
 
   ngOnInit() {
     this.termsService.setTermsRead(true);

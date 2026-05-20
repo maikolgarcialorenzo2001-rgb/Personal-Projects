@@ -1,4 +1,4 @@
-import { Component, signal, OnDestroy } from '@angular/core';
+import { Component, signal, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -8,18 +8,13 @@ import { FilterBar } from '../../components/filter-bar/filter-bar';
 import { FilterEngine } from '../../services/filter-engine.service';
 import { TmdbService } from '../../services/tmdb-service';
 import { TranslateService } from '../../services/translate.service';
+import { ContentPageService, PanelState } from '../../services/content-page.service';
+import type { TmdbMovieResult, TmdbPaginatedResponse } from '../../models/tmdb';
 
 /** TMDB genre ID for Animation */
 const ANIME_GENRE_ID = 16;
 /** Always filter by Japanese-language originals for anime */
 const ANIME_EXTRA_PARAMS = 'with_original_language=ja';
-
-interface PanelState {
-  results: any[];
-  page: number;
-  totalPages: number;
-  loadingMore: boolean;
-}
 
 @Component({
   selector: 'app-anime',
@@ -28,13 +23,38 @@ interface PanelState {
   styleUrl: './anime.css',
 })
 export class Anime implements OnDestroy {
-  popular: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
-  topRated: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
-  trending: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
+  private route = inject(ActivatedRoute);
+  private tmdb = inject(TmdbService);
+  engine = inject(FilterEngine);
+  t8 = inject(TranslateService);
+  private cps = inject(ContentPageService);
 
-  // ── Search mode ──
+  popular: PanelState<TmdbMovieResult> = {
+    results: [],
+    page: 1,
+    totalPages: 1,
+    loadingMore: false,
+  };
+  topRated: PanelState<TmdbMovieResult> = {
+    results: [],
+    page: 1,
+    totalPages: 1,
+    loadingMore: false,
+  };
+  trending: PanelState<TmdbMovieResult> = {
+    results: [],
+    page: 1,
+    totalPages: 1,
+    loadingMore: false,
+  };
+
   isSearching = signal(false);
-  searchPanel: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
+  searchPanel: PanelState<TmdbMovieResult> = {
+    results: [],
+    page: 1,
+    totalPages: 1,
+    loadingMore: false,
+  };
 
   isLoading = signal(true);
   isRefreshing = signal(false);
@@ -43,12 +63,7 @@ export class Anime implements OnDestroy {
   private cancel$ = new Subject<void>();
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private route: ActivatedRoute,
-    private tmdb: TmdbService,
-    public engine: FilterEngine,
-    public t8: TranslateService,
-  ) {
+  constructor() {
     this.engine.reset();
     this.engine.genreId.set(ANIME_GENRE_ID);
 
@@ -93,12 +108,7 @@ export class Anime implements OnDestroy {
   }
 
   private resetAllPanels() {
-    for (const p of [this.popular, this.topRated, this.trending, this.searchPanel]) {
-      p.results = [];
-      p.page = 1;
-      p.totalPages = 1;
-      p.loadingMore = false;
-    }
+    this.cps.resetAllPanels([this.popular, this.topRated, this.trending, this.searchPanel]);
   }
 
   private loadAllPanels() {
@@ -123,8 +133,6 @@ export class Anime implements OnDestroy {
     }
   }
 
-  // ── Queries individuales ──
-
   private loadPopularPage(page: number, onDone?: () => void) {
     const obs = this.engine.discover('movie', ANIME_EXTRA_PARAMS, page);
     this.loadPanel(this.popular, obs, page === 1, onDone);
@@ -138,67 +146,73 @@ export class Anime implements OnDestroy {
   }
 
   private loadTrendingPage(page: number, onDone?: () => void) {
-    const sort = this.engine.sortBy() === 'popularity.desc' ? 'sort_by=primary_release_date.desc' : '';
+    const sort =
+      this.engine.sortBy() === 'popularity.desc' ? 'sort_by=primary_release_date.desc' : '';
     const extra = [ANIME_EXTRA_PARAMS, sort].filter(Boolean).join('&');
     const obs = this.engine.discover('movie', extra, page);
     this.loadPanel(this.trending, obs, page === 1, onDone);
   }
 
-  // ── Search ──
-
   private loadSearchPage(page: number) {
     if (page === 1) this.isLoading.set(true);
     this.error.set(null);
     this.searchPanel.loadingMore = page > 1;
-    this.engine.searchMovies(page).pipe(takeUntil(this.cancel$)).subscribe({
-      next: (data) => {
-        let newItems = (data.results ?? []).filter(
-          (m: any) => m.original_language === 'ja' && m.genre_ids?.includes(ANIME_GENRE_ID),
-        );
-        this.searchPanel.results = page === 1 ? newItems : [...this.searchPanel.results, ...newItems];
-        this.searchPanel.page = data.page ?? 1;
-        this.searchPanel.totalPages = data.total_pages ?? 1;
-        this.searchPanel.loadingMore = false;
-        this.isLoading.set(false);
-      },
-      error: () => {
-        this.error.set(this.t8.t('anime.error-load'));
-        this.searchPanel.loadingMore = false;
-        this.isLoading.set(false);
-      },
-    });
+    this.engine
+      .searchMovies(page)
+      .pipe(takeUntil(this.cancel$))
+      .subscribe({
+        next: (data) => {
+          const newItems = (data.results ?? []).filter(
+            (m) => m.original_language === 'ja' && m.genre_ids?.includes(ANIME_GENRE_ID),
+          );
+          this.searchPanel.results =
+            page === 1 ? newItems : [...this.searchPanel.results, ...newItems];
+          this.searchPanel.page = data.page ?? 1;
+          this.searchPanel.totalPages = data.total_pages ?? 1;
+          this.searchPanel.loadingMore = false;
+          this.isLoading.set(false);
+        },
+        error: () => {
+          this.error.set(this.t8.t('anime.error-load'));
+          this.searchPanel.loadingMore = false;
+          this.isLoading.set(false);
+        },
+      });
   }
 
-  // ── Load more ──
+  loadMorePopular() {
+    this.loadMorePanel(this.popular, (p) => this.loadPopularPage(p));
+  }
+  loadMoreTopRated() {
+    this.loadMorePanel(this.topRated, (p) => this.loadTopRatedPage(p));
+  }
+  loadMoreTrending() {
+    this.loadMorePanel(this.trending, (p) => this.loadTrendingPage(p));
+  }
+  loadMoreSearch() {
+    this.loadMorePanel(this.searchPanel, (p) => this.loadSearchPage(p));
+  }
 
-  loadMorePopular() { this.loadMorePanel(this.popular, (p) => this.loadPopularPage(p)); }
-  loadMoreTopRated() { this.loadMorePanel(this.topRated, (p) => this.loadTopRatedPage(p)); }
-  loadMoreTrending() { this.loadMorePanel(this.trending, (p) => this.loadTrendingPage(p)); }
-  loadMoreSearch() { this.loadMorePanel(this.searchPanel, (p) => this.loadSearchPage(p)); }
-
-  private loadMorePanel(state: PanelState, loadFn: (page: number) => void) {
+  private loadMorePanel(state: PanelState<TmdbMovieResult>, loadFn: (page: number) => void) {
     if (state.loadingMore || state.page >= state.totalPages) return;
     state.loadingMore = true;
     loadFn(state.page + 1);
   }
 
-  // ── Helper ──
-
-  private loadPanel(state: PanelState, obs: Observable<any>, isFirstPage: boolean, onDone?: () => void) {
-    state.loadingMore = !isFirstPage;
-    obs.pipe(takeUntil(this.cancel$)).subscribe({
-      next: (data) => {
-        state.page = data.page ?? 1;
-        state.totalPages = data.total_pages ?? 1;
-        state.results = isFirstPage ? (data.results ?? []) : [...state.results, ...(data.results ?? [])];
-        state.loadingMore = false;
-        onDone?.();
-      },
-      error: () => {
+  private loadPanel(
+    state: PanelState<TmdbMovieResult>,
+    obs: Observable<TmdbPaginatedResponse<TmdbMovieResult>>,
+    isFirstPage: boolean,
+    onDone?: () => void,
+  ) {
+    this.cps.loadPanel(
+      state,
+      obs.pipe(takeUntil(this.cancel$)),
+      isFirstPage,
+      () => {
         this.error.set(this.t8.t('anime.error-load'));
-        state.loadingMore = false;
-        onDone?.();
       },
-    });
+      onDone,
+    );
   }
 }

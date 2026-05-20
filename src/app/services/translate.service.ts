@@ -674,7 +674,6 @@ const dict: Record<Lang, Record<string, string>> = {
 export class TranslateService {
   lang = signal<Lang>('en');
 
-  /** Emite cuando el usuario cambia de idioma */
   private langChange = new Subject<Lang>();
   langChange$ = this.langChange.asObservable();
 

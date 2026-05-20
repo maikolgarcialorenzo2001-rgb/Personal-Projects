@@ -1,6 +1,6 @@
-/* ── Solo pseudo-elementos q Tailwind no puede hacer ── */
+/* Pseudo-elements Tailwind can't do */
 
-/* Borde glass inferior */
+/* Bottom glass border */
 .header-bar::after {
   content: '';
   position: absolute;
@@ -12,7 +12,7 @@
   pointer-events: none;
 }
 
-/* Glow rojo superior sutil */
+/* Subtle top red glow */
 .header-bar::before {
   content: '';
   position: absolute;

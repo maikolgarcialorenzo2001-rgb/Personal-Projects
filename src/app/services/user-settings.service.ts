@@ -12,13 +12,6 @@ export interface UserSettings {
 
 const STORAGE_KEY = 'cineverse-settings';
 
-const DEFAULT_SETTINGS: UserSettings = {
-  autoplayNext: true,
-  autoplayPreviews: true,
-  subtitleSize: 'medium',
-  videoQuality: 'auto',
-};
-
 @Injectable({ providedIn: 'root' })
 export class UserSettingsService {
   autoplayNext = signal(true);
@@ -32,8 +25,6 @@ export class UserSettingsService {
     }
   }
 
-  // ── Autoplay ──
-
   setAutoplayNext(v: boolean) {
     this.autoplayNext.set(v);
     this._save();
@@ -44,21 +35,15 @@ export class UserSettingsService {
     this._save();
   }
 
-  // ── Subtitles ──
-
   setSubtitleSize(v: SubtitleSize) {
     this.subtitleSize.set(v);
     this._save();
   }
 
-  // ── Video Quality ──
-
   setVideoQuality(v: VideoQuality) {
     this.videoQuality.set(v);
     this._save();
   }
-
-  // ── Persistence ──
 
   private _load() {
     try {

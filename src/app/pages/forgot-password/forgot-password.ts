@@ -1,6 +1,13 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { LoginService } from '../../services/login-service';
 import { TranslateService } from '../../services/translate.service';
@@ -12,6 +19,10 @@ import { TranslateService } from '../../services/translate.service';
   styleUrl: './forgot-password.css',
 })
 export class ForgotPassword {
+  loginService = inject(LoginService);
+  t8 = inject(TranslateService);
+  private router = inject(Router);
+
   submitted = signal(false);
   resetDone = signal(false);
   isLoading = signal(false);
@@ -24,18 +35,11 @@ export class ForgotPassword {
   confirmPassword: FormControl;
   resetForm: FormGroup;
 
-  constructor(
-    public loginService: LoginService,
-    public t8: TranslateService,
-    private router: Router,
-  ) {
+  constructor() {
     this.email = new FormControl('', [Validators.required, Validators.email]);
     this.forgotForm = new FormGroup({ email: this.email });
 
-    this.newPassword = new FormControl('', [
-      Validators.required,
-      Validators.minLength(6),
-    ]);
+    this.newPassword = new FormControl('', [Validators.required, Validators.minLength(6)]);
     this.confirmPassword = new FormControl('', Validators.required);
     this.resetForm = new FormGroup(
       {
@@ -65,8 +69,9 @@ export class ForgotPassword {
       await this.loginService.resetPasswordForEmail(this.email.value);
       this.isLoading.set(false);
       this.submitted.set(true);
-    } catch (err: any) {
-      this.errorStatus.set(err?.message || 'Error sending reset link.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Error sending reset link.';
+      this.errorStatus.set(message);
       this.isLoading.set(false);
     }
   }
@@ -85,8 +90,9 @@ export class ForgotPassword {
       this.isLoading.set(false);
       this.resetDone.set(true);
       this.loginService.clearRecovery();
-    } catch (err: any) {
-      this.errorStatus.set(err?.message || 'Error updating password.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Error updating password.';
+      this.errorStatus.set(message);
       this.isLoading.set(false);
     }
   }

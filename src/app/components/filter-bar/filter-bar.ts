@@ -1,8 +1,22 @@
-import { Component, Input, Output, EventEmitter, signal, HostListener, ElementRef, afterNextRender } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  signal,
+  HostListener,
+  ElementRef,
+  afterNextRender,
+  ViewChild,
+  ViewChildren,
+  QueryList,
+  inject,
+} from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FilterEngine, ContentType, SortBy, Genre } from '../../services/filter-engine.service';
 import { TranslateService } from '../../services/translate.service';
 import { TmdbService } from '../../services/tmdb-service';
+import type { TmdbContent } from '../../models/tmdb';
 
 type DropdownId = 'genre' | 'sort' | 'year' | null;
 
@@ -20,26 +34,30 @@ export interface DropdownPos {
   styleUrl: './filter-bar.css',
 })
 export class FilterBar {
+  engine = inject(FilterEngine);
+  t8 = inject(TranslateService);
+  private el = inject(ElementRef);
+  private tmdb = inject(TmdbService);
+
   @Input({ required: true }) type!: ContentType;
-  @Output() change = new EventEmitter<void>();
+  @Output() filterChange = new EventEmitter<void>();
+
+  @ViewChild('searchField') private searchFieldRef!: ElementRef<HTMLInputElement>;
+  @ViewChild('searchWrapper') private searchWrapperRef!: ElementRef<HTMLElement>;
+  @ViewChildren('dropTarget') private dropTargets!: QueryList<ElementRef<HTMLElement>>;
 
   openDropdown = signal<DropdownId>(null);
   dropPos = signal<DropdownPos | null>(null);
 
   /** Solo se actualiza en acciones significativas (buscar, limpiar, seleccionar sugerencia) */
   searchText = signal('');
-  suggestions = signal<any[]>([]);
+  suggestions = signal<TmdbContent[]>([]);
   showSuggestions = signal(false);
   selectedIndex = signal(-1);
   suggestPos = signal<{ top: number; left: number; width: number } | null>(null);
-  private _debounceTimer: any;
+  private _debounceTimer!: ReturnType<typeof setTimeout>;
 
-  constructor(
-    public engine: FilterEngine,
-    public t8: TranslateService,
-    private el: ElementRef,
-    private tmdb: TmdbService,
-  ) {
+  constructor() {
     afterNextRender(() => {
       this._syncSearchText();
     });
@@ -47,7 +65,7 @@ export class FilterBar {
 
   /** Helper: busca el input de búsqueda en el DOM */
   private _searchInput(): HTMLInputElement | null {
-    return this.el.nativeElement.querySelector('.search-wrapper input') as HTMLInputElement | null;
+    return this.searchFieldRef?.nativeElement ?? null;
   }
 
   /** Lee el valor actual del input desde el DOM (sin trigger de señal) */
@@ -65,7 +83,7 @@ export class FilterBar {
 
   /** Calcula posición fixed para el dropdown de sugerencias */
   private _updateSuggestPos() {
-    const el: HTMLElement | null = this.el.nativeElement.querySelector('.search-wrapper');
+    const el: HTMLElement | null = this.searchWrapperRef?.nativeElement ?? null;
     if (!el) return;
     const r = el.getBoundingClientRect();
     this.suggestPos.set({
@@ -75,9 +93,15 @@ export class FilterBar {
     });
   }
 
+  /** Typed event handler for search input — eliminates $any cast in template */
+  onSearchInputEvent(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.onSearchInput(value);
+  }
+
   /** Se llama en cada input — debounce para sugerencias */
   onSearchInput(_value: string) {
-    this.searchText.set(_value);  // solo para el botón X, no gatilla API
+    this.searchText.set(_value); // solo para el botón X, no gatilla API
     this.selectedIndex.set(-1);
     clearTimeout(this._debounceTimer);
 
@@ -92,8 +116,8 @@ export class FilterBar {
     this._debounceTimer = setTimeout(() => {
       this.tmdb.multiSearch(q).subscribe({
         next: (data) => {
-          const filtered = (data.results || [])
-            .filter((r: any) => r.media_type === 'movie' || r.media_type === 'tv')
+          const filtered = (data.results ?? [])
+            .filter((r): r is TmdbContent => r.media_type === 'movie' || r.media_type === 'tv')
             .slice(0, 6);
           this.suggestions.set(filtered);
           this.showSuggestions.set(filtered.length > 0);
@@ -114,14 +138,30 @@ export class FilterBar {
   }
 
   /** Selecciona una sugerencia y ejecuta la búsqueda */
-  selectSuggestion(item: any) {
-    const title = item.title || item.name || '';
+  selectSuggestion(item: TmdbContent) {
+    const title = this.getContentTitle(item);
     const inp = this._searchInput();
     if (inp) inp.value = title;
     this.searchText.set(title);
     this._closeSuggestions();
     this.engine.query.set(title);
-    this.change.emit();
+    this.filterChange.emit();
+  }
+
+  /** Get display title from TmdbContent (handles movie vs TV union) */
+  getContentTitle(item: TmdbContent): string {
+    return 'title' in item ? item.title : item.name;
+  }
+
+  /** Get release year from TmdbContent (handles movie vs TV union) */
+  getContentYear(item: TmdbContent): string {
+    const date = 'release_date' in item ? item.release_date : item.first_air_date;
+    return date?.substring(0, 4) ?? '—';
+  }
+
+  /** Get media type label */
+  getContentMediaLabel(item: TmdbContent): string {
+    return item.media_type === 'movie' ? 'Película' : 'Serie';
   }
 
   /** Cierra dropdown de sugerencias */
@@ -165,7 +205,7 @@ export class FilterBar {
     if (inp) inp.value = q;
     this.searchText.set(q);
     this.engine.query.set(q || null);
-    this.change.emit();
+    this.filterChange.emit();
     this._closeSuggestions();
   }
 
@@ -175,7 +215,7 @@ export class FilterBar {
     if (inp) inp.value = '';
     this.searchText.set('');
     this.engine.query.set(null);
-    this.change.emit();
+    this.filterChange.emit();
     this._closeSuggestions();
   }
 
@@ -211,6 +251,11 @@ export class FilterBar {
     ];
   }
 
+  /** Check if a specific dropdown is open (for aria-expanded) */
+  isOpen(id: DropdownId): boolean {
+    return this.openDropdown() === id;
+  }
+
   toggleDropdown(id: DropdownId) {
     // Cerrar sugerencias al abrir un filtro
     if (this.showSuggestions()) this._closeSuggestions();
@@ -225,7 +270,7 @@ export class FilterBar {
 
     // Calculate fixed position after DOM updates
     requestAnimationFrame(() => {
-      const btn = this.el.nativeElement.querySelector(`[data-drop="${id}"]`) as HTMLElement | null;
+      const btn = this._findDropTarget(id);
       if (btn) {
         const r = btn.getBoundingClientRect();
         this.dropPos.set({
@@ -238,6 +283,15 @@ export class FilterBar {
     });
   }
 
+  /** Find dropdown trigger element by ID using @ViewChildren */
+  private _findDropTarget(id: DropdownId): HTMLElement | null {
+    if (!this.dropTargets) return null;
+    const found = this.dropTargets.find(
+      (ref) => ref.nativeElement.getAttribute('data-drop') === id,
+    );
+    return found?.nativeElement ?? null;
+  }
+
   closeDropdown() {
     this.openDropdown.set(null);
     this.dropPos.set(null);
@@ -246,25 +300,25 @@ export class FilterBar {
   selectGenre(id: number | null) {
     this.engine.genreId.set(id);
     this.closeDropdown();
-    this.change.emit();
+    this.filterChange.emit();
   }
 
   selectSortBy(sort: SortBy) {
     this.engine.sortBy.set(sort);
     this.closeDropdown();
-    this.change.emit();
+    this.filterChange.emit();
   }
 
   selectYear(year: number | null) {
     this.engine.year.set(year);
     this.closeDropdown();
-    this.change.emit();
+    this.filterChange.emit();
   }
 
   reset() {
     this.engine.reset();
     this.closeDropdown();
-    this.change.emit();
+    this.filterChange.emit();
   }
 
   @HostListener('document:click', ['$event'])
@@ -290,7 +344,7 @@ export class FilterBar {
     // Reposition filter dropdowns on scroll/resize
     if (this.openDropdown()) {
       const id = this.openDropdown();
-      const btn = this.el.nativeElement.querySelector(`[data-drop="${id}"]`) as HTMLElement | null;
+      const btn = this._findDropTarget(id);
       if (btn) {
         const r = btn.getBoundingClientRect();
         this.dropPos.set({

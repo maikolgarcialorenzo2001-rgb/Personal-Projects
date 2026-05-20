@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Logo } from '../logo/logo';
 import { SearchMenu } from '../search-menu/search-menu';
 import { DesktopNav } from '../desktop-nav/desktop-nav';
@@ -13,5 +13,5 @@ import { TranslateService } from '../../services/translate.service';
   styleUrl: './header.css',
 })
 export class Header {
-  constructor(public t8: TranslateService) {}
+  t8 = inject(TranslateService);
 }

@@ -1,4 +1,3 @@
-/* ── Barra roja decorativa del título (Tailwind no puede ::before) ── */
 .panel-title::before {
   content: '';
   position: absolute;
@@ -10,16 +9,14 @@
   border-radius: 2px;
 }
 
-/* ── Fade lateral estático (mask en wrapper NO scrolleable) ──
-     Reemplaza overlay + overflow:hidden que cortaban el hover y
-     reemplaza mask-image en scroll-row que causaba flicker.
-     Al estar en el wrapper fijo, la máscara no se mueve → sin flicker. ── */
+/* Static lateral fade (mask on non-scrollable wrapper).
+   Replaces overlay + overflow:hidden that cut hover and
+   mask-image on scroll-row that caused flicker. */
 .scroll-fade-wrap {
   mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
   -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
 }
 
-/* ── Scrollbar premium (Tailwind no puede estilizar scrollbar) ── */
 .scroll-row::-webkit-scrollbar {
   height: 4px;
 }

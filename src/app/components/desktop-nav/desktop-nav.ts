@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LoginService } from '../../services/login-service';
 import { TranslateService } from '../../services/translate.service';
@@ -10,8 +10,6 @@ import { TranslateService } from '../../services/translate.service';
   styleUrl: './desktop-nav.css',
 })
 export class DesktopNav {
-  constructor(
-    public loginService: LoginService,
-    public t8: TranslateService,
-  ) {}
+  loginService = inject(LoginService);
+  t8 = inject(TranslateService);
 }

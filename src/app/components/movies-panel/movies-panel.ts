@@ -1,5 +1,14 @@
-import { Component, Input, Output, EventEmitter, OnDestroy, OnChanges, SimpleChanges, ElementRef } from '@angular/core';
-import { MoviesCard } from '../movies-card/movies-card';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ElementRef,
+  ViewChild,
+  afterNextRender,
+  inject,
+} from '@angular/core';
+import { MoviesCard, MovieCardData } from '../movies-card/movies-card';
 
 @Component({
   selector: 'app-movies-panel',
@@ -7,23 +16,33 @@ import { MoviesCard } from '../movies-card/movies-card';
   templateUrl: './movies-panel.html',
   styleUrl: './movies-panel.css',
 })
-export class MoviesPanel implements OnDestroy, OnChanges {
-  @Input({ required: true }) movies: any[] = [];
-  @Input() title: string = '';
+export class MoviesPanel {
+  private elRef = inject(ElementRef);
+
+  @Input({ required: true }) movies: MovieCardData[] = [];
+  @Input() title = '';
   @Input() loadingMore = false;
   @Output() loadMore = new EventEmitter<void>();
 
-  constructor(private elRef: ElementRef) {}
+  @ViewChild('scrollRow') private scrollRow!: ElementRef<HTMLElement>;
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes['movies'] && !changes['movies'].firstChange && this.movies.length > 0) {
-      // Esperar a que el DOM se actualice, luego verificar auto-load
-      setTimeout(() => this.tryAutoLoad(), 100);
-      setTimeout(() => this.tryAutoLoad(), 500);
-    }
+  constructor() {
+    afterNextRender(() => {
+      this.tryAutoLoad();
+      this.setupResizeObserver();
+    });
   }
 
-  ngOnDestroy() {}
+  private setupResizeObserver() {
+    if (typeof window === 'undefined') return;
+    const el = this.scrollRow?.nativeElement;
+    if (!el) return;
+
+    const observer = new ResizeObserver(() => {
+      this.tryAutoLoad();
+    });
+    observer.observe(el);
+  }
 
   /** Scroll horizontal nativo — Angular lo vincula automáticamente post-hidratación */
   onScroll(event: Event) {
@@ -36,8 +55,10 @@ export class MoviesPanel implements OnDestroy, OnChanges {
 
   private tryAutoLoad() {
     if (this.loadingMore) return;
-    const el = this.elRef.nativeElement.querySelector('.scroll-row') as HTMLElement | null;
-    if (!el || el.scrollWidth > el.clientWidth + 50) return;
+    const el = this.scrollRow?.nativeElement;
+    if (!el) return;
+    // If content overflows (scrollable), no need to autoload
+    if (el.scrollWidth > el.clientWidth + 50) return;
     this.loadMore.emit();
   }
 }

@@ -1,8 +1,13 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { TmdbService } from './tmdb-service';
 import { TranslateService } from './translate.service';
 import type { Observable } from 'rxjs';
-
+import type {
+  TmdbPaginatedResponse,
+  TmdbMovieResult,
+  TmdbTvResult,
+  TmdbContent,
+} from '../models/tmdb';
 
 export type SortBy = 'popularity.desc' | 'vote_average.desc' | 'primary_release_date.desc';
 export type ContentType = 'movie' | 'tv';
@@ -14,21 +19,19 @@ export interface Genre {
 
 @Injectable({ providedIn: 'root' })
 export class FilterEngine {
-  // ── Filter state ──
+  private tmdb = inject(TmdbService);
+  private translate = inject(TranslateService);
+
   genreId = signal<number | null>(null);
   sortBy = signal<SortBy>('popularity.desc');
   year = signal<number | null>(null);
   query = signal<string | null>(null);
 
-  // ── Available options ──
   movieGenres = signal<Genre[]>([]);
   tvGenres = signal<Genre[]>([]);
   years = signal<number[]>([]);
 
-  constructor(
-    private tmdb: TmdbService,
-    private translate: TranslateService,
-  ) {
+  constructor() {
     if (typeof window !== 'undefined') {
       this._init();
       // Recargar géneros cuando cambia el idioma
@@ -50,7 +53,6 @@ export class FilterEngine {
     this.years.set(yrs);
   }
 
-  /** Reset all filters to defaults (including search query) */
   reset() {
     this.genreId.set(null);
     this.sortBy.set('popularity.desc');
@@ -59,7 +61,7 @@ export class FilterEngine {
   }
 
   /** Build TMDB discover query string from current filter state */
-  buildParams(type: ContentType, includeSort: boolean = true, extraParams?: string): string {
+  buildParams(type: ContentType, includeSort = true, extraParams?: string): string {
     const p: string[] = [];
     const g = this.genreId();
     if (g !== null) p.push(`with_genres=${g}`);
@@ -74,7 +76,26 @@ export class FilterEngine {
   }
 
   /** Fetch filtered results from TMDB discover endpoint */
-  discover(type: ContentType, extraParams?: string, page?: number): Observable<any> {
+  discover(
+    type: 'movie',
+    extraParams?: string,
+    page?: number,
+  ): Observable<TmdbPaginatedResponse<TmdbMovieResult>>;
+  discover(
+    type: 'tv',
+    extraParams?: string,
+    page?: number,
+  ): Observable<TmdbPaginatedResponse<TmdbTvResult>>;
+  discover(
+    type: ContentType,
+    extraParams?: string,
+    page?: number,
+  ): Observable<TmdbPaginatedResponse<TmdbContent>>;
+  discover(
+    type: ContentType,
+    extraParams?: string,
+    page?: number,
+  ): Observable<TmdbPaginatedResponse<TmdbContent>> {
     // Si extraParams ya define sort_by, omitimos el default para evitar duplicados
     const hasSortOverride = extraParams?.includes('sort_by=') ?? false;
     let params = this.buildParams(type, !hasSortOverride);
@@ -84,7 +105,7 @@ export class FilterEngine {
   }
 
   /** Search movies by text query */
-  searchMovies(page?: number): Observable<any> {
+  searchMovies(page?: number): Observable<TmdbPaginatedResponse<TmdbMovieResult>> {
     return this.tmdb.searchMovies(this.query() ?? '', page);
   }
 }

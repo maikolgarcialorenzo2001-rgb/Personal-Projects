@@ -4,18 +4,17 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class FormService {
-  private formData: any = null;
+  private formData: unknown = null;
 
-  setFormData(data: any) {
+  setFormData<T>(data: T) {
     this.formData = data;
   }
 
-  getFormData() {
-    return this.formData;
+  getFormData<T>(): T | null {
+    return this.formData as T | null;
   }
 
   clearFormData() {
     this.formData = null;
   }
 }
-

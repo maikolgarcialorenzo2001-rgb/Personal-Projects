@@ -1,4 +1,4 @@
-import { Component, signal, OnDestroy, afterNextRender } from '@angular/core';
+import { Component, signal, OnDestroy, afterNextRender, inject } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { Header } from '../../components/header/header';
@@ -7,13 +7,8 @@ import { FilterBar } from '../../components/filter-bar/filter-bar';
 import { FilterEngine } from '../../services/filter-engine.service';
 import { TmdbService } from '../../services/tmdb-service';
 import { TranslateService } from '../../services/translate.service';
-
-interface PanelState {
-  results: any[];
-  page: number;
-  totalPages: number;
-  loadingMore: boolean;
-}
+import { ContentPageService, PanelState } from '../../services/content-page.service';
+import type { TmdbTvResult, TmdbPaginatedResponse } from '../../models/tmdb';
 
 @Component({
   selector: 'app-series',
@@ -22,9 +17,14 @@ interface PanelState {
   styleUrl: './series.css',
 })
 export class Series implements OnDestroy {
-  popular: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
-  topRated: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
-  trending: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
+  private tmdb = inject(TmdbService);
+  engine = inject(FilterEngine);
+  t8 = inject(TranslateService);
+  private cps = inject(ContentPageService);
+
+  popular: PanelState<TmdbTvResult> = { results: [], page: 1, totalPages: 1, loadingMore: false };
+  topRated: PanelState<TmdbTvResult> = { results: [], page: 1, totalPages: 1, loadingMore: false };
+  trending: PanelState<TmdbTvResult> = { results: [], page: 1, totalPages: 1, loadingMore: false };
 
   isLoading = signal(true);
   isRefreshing = signal(false);
@@ -33,11 +33,7 @@ export class Series implements OnDestroy {
   private cancel$ = new Subject<void>();
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private tmdb: TmdbService,
-    public engine: FilterEngine,
-    public t8: TranslateService,
-  ) {
+  constructor() {
     this.engine.reset();
     afterNextRender(() => this.loadAllPanels());
 
@@ -61,12 +57,7 @@ export class Series implements OnDestroy {
   }
 
   private resetAllPanels() {
-    for (const p of [this.popular, this.topRated, this.trending]) {
-      p.results = [];
-      p.page = 1;
-      p.totalPages = 1;
-      p.loadingMore = false;
-    }
+    this.cps.resetAllPanels([this.popular, this.topRated, this.trending]);
   }
 
   private loadAllPanels() {
@@ -91,8 +82,6 @@ export class Series implements OnDestroy {
     }
   }
 
-  // ── Queries individuales ──
-
   private loadPopularPage(page: number, onDone?: () => void) {
     const obs = this.engine.discover('tv', undefined, page);
     this.loadPanel(this.popular, obs, page === 1, onDone);
@@ -105,40 +94,42 @@ export class Series implements OnDestroy {
   }
 
   private loadTrendingPage(page: number, onDone?: () => void) {
-    const sort = this.engine.sortBy() === 'popularity.desc' ? 'sort_by=primary_release_date.desc' : '';
+    const sort =
+      this.engine.sortBy() === 'popularity.desc' ? 'sort_by=primary_release_date.desc' : '';
     const obs = this.engine.discover('tv', sort, page);
     this.loadPanel(this.trending, obs, page === 1, onDone);
   }
 
-  // ── Load more ──
+  loadMorePopular() {
+    this.loadMorePanel(this.popular, (p) => this.loadPopularPage(p));
+  }
+  loadMoreTopRated() {
+    this.loadMorePanel(this.topRated, (p) => this.loadTopRatedPage(p));
+  }
+  loadMoreTrending() {
+    this.loadMorePanel(this.trending, (p) => this.loadTrendingPage(p));
+  }
 
-  loadMorePopular() { this.loadMorePanel(this.popular, (p) => this.loadPopularPage(p)); }
-  loadMoreTopRated() { this.loadMorePanel(this.topRated, (p) => this.loadTopRatedPage(p)); }
-  loadMoreTrending() { this.loadMorePanel(this.trending, (p) => this.loadTrendingPage(p)); }
-
-  private loadMorePanel(state: PanelState, loadFn: (page: number) => void) {
+  private loadMorePanel(state: PanelState<TmdbTvResult>, loadFn: (page: number) => void) {
     if (state.loadingMore || state.page >= state.totalPages) return;
     state.loadingMore = true;
     loadFn(state.page + 1);
   }
 
-  // ── Helper ──
-
-  private loadPanel(state: PanelState, obs: Observable<any>, isFirstPage: boolean, onDone?: () => void) {
-    state.loadingMore = !isFirstPage;
-    obs.pipe(takeUntil(this.cancel$)).subscribe({
-      next: (data) => {
-        state.page = data.page ?? 1;
-        state.totalPages = data.total_pages ?? 1;
-        state.results = isFirstPage ? (data.results ?? []) : [...state.results, ...(data.results ?? [])];
-        state.loadingMore = false;
-        onDone?.();
-      },
-      error: () => {
+  private loadPanel(
+    state: PanelState<TmdbTvResult>,
+    obs: Observable<TmdbPaginatedResponse<TmdbTvResult>>,
+    isFirstPage: boolean,
+    onDone?: () => void,
+  ) {
+    this.cps.loadPanel(
+      state,
+      obs.pipe(takeUntil(this.cancel$)),
+      isFirstPage,
+      () => {
         this.error.set(this.t8.t('series.error-load'));
-        state.loadingMore = false;
-        onDone?.();
       },
-    });
+      onDone,
+    );
   }
 }

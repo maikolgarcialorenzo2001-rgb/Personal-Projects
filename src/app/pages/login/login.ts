@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, DestroyRef, inject } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgClass } from '@angular/common';
@@ -12,20 +12,20 @@ import { TranslateService } from '../../services/translate.service';
   styleUrl: './login.css',
 })
 export class Login {
+  loginService = inject(LoginService);
+  t8 = inject(TranslateService);
+  private router = inject(Router);
+
+  private destroyRef = inject(DestroyRef);
   errorStatus = signal<string | null>(null);
   isLoading = signal(false);
   showSlowMessage = signal(false);
-  private _slowTimer: ReturnType<typeof setTimeout> | null = null;
 
   loginForm: FormGroup;
   email: FormControl;
   password: FormControl;
 
-  constructor(
-    public loginService: LoginService,
-    public t8: TranslateService,
-    private router: Router,
-  ) {
+  constructor() {
     this.email = new FormControl('', [Validators.required, Validators.email]);
     this.password = new FormControl('', Validators.required);
     this.loginForm = new FormGroup({
@@ -44,15 +44,14 @@ export class Login {
     this.errorStatus.set(null);
 
     // Si tarda > 3s, mostramos mensaje de aviso
-    this._slowTimer = setTimeout(() => this.showSlowMessage.set(true), 3000);
+    const slowTimer = setTimeout(() => this.showSlowMessage.set(true), 3000);
+    this.destroyRef.onDestroy(() => clearTimeout(slowTimer));
 
     try {
-      const { error } = await this.loginService.signIn(
-        this.email.value,
-        this.password.value,
-      );
+      const { error } = await this.loginService.signIn(this.email.value, this.password.value);
 
-      this._clearSlowTimer();
+      clearTimeout(slowTimer);
+      this.showSlowMessage.set(false);
 
       if (error) {
         this.errorStatus.set(this.translateLoginError(error));
@@ -61,28 +60,25 @@ export class Login {
         this.isLoading.set(false);
         this.router.navigate(['/home']);
       }
-    } catch (err: any) {
-      this._clearSlowTimer();
+    } catch {
+      clearTimeout(slowTimer);
+      this.showSlowMessage.set(false);
       this.errorStatus.set(this.t8.t('login.connection-error'));
       this.isLoading.set(false);
     }
   }
 
   /** Traduce errores de Supabase */
-  private translateLoginError(error: any): string {
-    const msg = (error?.message ?? '').toLowerCase();
+  private translateLoginError(error: unknown): string {
+    const msg =
+      typeof error === 'object' && error !== null && 'message' in error
+        ? String((error as { message: unknown }).message).toLowerCase()
+        : '';
     if (msg.includes('invalid login credentials')) return this.t8.t('login.invalid-credentials');
     if (msg.includes('email not confirmed')) return this.t8.t('login.email-not-confirmed');
     if (msg.includes('rate limit')) return this.t8.t('login.rate-limit');
-    if (msg.includes('network') || msg.includes('fetch')) return this.t8.t('login.connection-error');
+    if (msg.includes('network') || msg.includes('fetch'))
+      return this.t8.t('login.connection-error');
     return this.t8.t('login.invalid-credentials');
-  }
-
-  private _clearSlowTimer() {
-    if (this._slowTimer) {
-      clearTimeout(this._slowTimer);
-      this._slowTimer = null;
-    }
-    this.showSlowMessage.set(false);
   }
 }

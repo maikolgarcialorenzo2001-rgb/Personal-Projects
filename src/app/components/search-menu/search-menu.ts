@@ -1,4 +1,4 @@
-import { Component, HostListener, ElementRef, signal } from '@angular/core';
+import { Component, HostListener, ElementRef, signal, inject } from '@angular/core';
 import { LoginService } from '../../services/login-service';
 import { TranslateService } from '../../services/translate.service';
 
@@ -9,13 +9,11 @@ import { TranslateService } from '../../services/translate.service';
   styleUrl: './search-menu.css',
 })
 export class SearchMenu {
-  menuOpen = signal(false);
+  private el = inject(ElementRef);
+  loginService = inject(LoginService);
+  t8 = inject(TranslateService);
 
-  constructor(
-    private el: ElementRef,
-    public loginService: LoginService,
-    public t8: TranslateService,
-  ) {}
+  menuOpen = signal(false);
 
   toggleMenu() {
     this.menuOpen.update((v) => !v);

@@ -19,7 +19,7 @@
             <span class="text-xs text-white/60">{{ releaseYear(hero) }}</span>
           }
         </div>
-        <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-black text-white mb-3 leading-tight drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)]">{{ hero.title || hero.name }}</h1>
+        <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-black text-white mb-3 leading-tight drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)]">{{ getContentTitle(hero) }}</h1>
         <p class="text-[clamp(0.875rem,1.5vw,1.125rem)] text-neutral-200 leading-relaxed mb-6 drop-shadow-[0_1px_10px_rgba(0,0,0,0.5)] line-clamp-3">{{ hero.overview }}</p>
         <div class="flex gap-3 flex-wrap">
           <button (click)="playContent(hero)"

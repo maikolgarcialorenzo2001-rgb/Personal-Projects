@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Header } from '../../components/header/header';
 import { MoviesCard } from '../../components/movies-card/movies-card';
 import { RouterLink } from '@angular/router';
@@ -13,9 +13,7 @@ import { TranslateService } from '../../services/translate.service';
   styleUrl: './my-playlist.css',
 })
 export class MyPlaylist {
-  constructor(
-    public loginService: LoginService,
-    public playlist: PlaylistService,
-    public t8: TranslateService,
-  ) {}
+  loginService = inject(LoginService);
+  playlist = inject(PlaylistService);
+  t8 = inject(TranslateService);
 }

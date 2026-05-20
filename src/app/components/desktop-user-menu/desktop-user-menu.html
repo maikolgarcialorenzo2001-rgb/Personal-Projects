@@ -29,7 +29,10 @@
                    flex items-center justify-center cursor-pointer shrink-0
                    transition-all duration-300 ease-in-out
                    hover:scale-110 hover:shadow-[0_0_20px_rgba(229,9,20,0.35)]"
-            (click)="toggleMenu()">
+            (click)="toggleMenu()"
+            (keydown.enter)="toggleMenu()"
+            (keydown.space)="toggleMenu(); $event.preventDefault()"
+            tabindex="0" role="button" aria-label="Toggle menu">
       <svg class="w-[18px] h-[18px] opacity-90" viewBox="0 0 24 24" fill="currentColor">
         <circle cx="12" cy="7" r="4.5"/>
         <path d="M20 21c0-4.418-3.582-8-8-8s-8 3.582-8 8"/>
@@ -38,7 +41,9 @@
 
     @if (menuOpen()) {
       <div class="absolute right-0 top-[42px] w-52 bg-[#1a1a2e]/95 backdrop-blur-xl border border-white/10 rounded-xl py-2 shadow-[0_12px_40px_rgba(0,0,0,0.6)] animate-[fadeUp_0.2s_ease-out] z-50"
-           (click)="$event.stopPropagation()">
+           (click)="$event.stopPropagation()"
+           (keydown.enter)="$event.stopPropagation()"
+           tabindex="-1">
 
         <!-- User info -->
         @if (loginService.user(); as user) {

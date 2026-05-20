@@ -4,7 +4,6 @@
   min-height: 100vh;
 }
 
-/* ── Hero content staggered entrance ── */
 .welcome-hero > * {
   animation: heroFadeUp 0.6s ease-out both;
 }

@@ -1,13 +1,16 @@
-import { Injectable, signal } from '@angular/core';
-import { SupabaseService, Profile } from './supabase.service';
+import { Injectable, signal, inject } from '@angular/core';
+import { SupabaseService } from './supabase.service';
+import type { Profile } from '../models/user';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserList {
+  private supabase = inject(SupabaseService);
+
   users = signal<Profile[]>([]);
 
-  constructor(private supabase: SupabaseService) {
+  constructor() {
     this.loadUsers();
   }
 
@@ -24,18 +27,13 @@ export class UserList {
     }
   }
 
-  async findUser(email: string, password: string) {
+  async findUser(email: string) {
     // Con Supabase Auth, la validación la hace signIn, no nosotros.
     // Este método se mantiene para compatibilidad pero ya no se usa para auth.
     return this.users().find((u) => u.email === email);
   }
 
-  async addUser(user: {
-    id: string;
-    name: string;
-    lastName: string;
-    email: string;
-  }) {
+  async addUser(user: { id: string; name: string; lastName: string; email: string }) {
     const profile = await this.supabase.createProfile({
       id: user.id,
       name: user.name,

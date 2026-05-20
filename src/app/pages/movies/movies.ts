@@ -1,20 +1,15 @@
-import { Component, signal, OnDestroy } from '@angular/core';
+import { Component, signal, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, Observable } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { Header } from '../../components/header/header';
 import { MoviesPanel } from '../../components/movies-panel/movies-panel';
 import { FilterBar } from '../../components/filter-bar/filter-bar';
-import { FilterEngine, ContentType } from '../../services/filter-engine.service';
+import { FilterEngine } from '../../services/filter-engine.service';
 import { TmdbService } from '../../services/tmdb-service';
 import { TranslateService } from '../../services/translate.service';
-
-interface PanelState {
-  results: any[];
-  page: number;
-  totalPages: number;
-  loadingMore: boolean;
-}
+import { ContentPageService, PanelState } from '../../services/content-page.service';
+import type { TmdbMovieResult, TmdbPaginatedResponse } from '../../models/tmdb';
 
 @Component({
   selector: 'app-movies',
@@ -23,15 +18,34 @@ interface PanelState {
   styleUrl: './movies.css',
 })
 export class Movies implements OnDestroy {
-  // ── Paneles independientes ──
-  popular: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
-  action: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
-  comedy: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
-  topRated: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
+  private route = inject(ActivatedRoute);
+  private tmdb = inject(TmdbService);
+  engine = inject(FilterEngine);
+  t8 = inject(TranslateService);
+  private cps = inject(ContentPageService);
 
-  // ── Search mode ──
+  popular: PanelState<TmdbMovieResult> = {
+    results: [],
+    page: 1,
+    totalPages: 1,
+    loadingMore: false,
+  };
+  action: PanelState<TmdbMovieResult> = { results: [], page: 1, totalPages: 1, loadingMore: false };
+  comedy: PanelState<TmdbMovieResult> = { results: [], page: 1, totalPages: 1, loadingMore: false };
+  topRated: PanelState<TmdbMovieResult> = {
+    results: [],
+    page: 1,
+    totalPages: 1,
+    loadingMore: false,
+  };
+
   isSearching = signal(false);
-  searchPanel: PanelState = { results: [], page: 1, totalPages: 1, loadingMore: false };
+  searchPanel: PanelState<TmdbMovieResult> = {
+    results: [],
+    page: 1,
+    totalPages: 1,
+    loadingMore: false,
+  };
 
   isLoading = signal(true);
   isRefreshing = signal(false);
@@ -40,12 +54,7 @@ export class Movies implements OnDestroy {
   private cancel$ = new Subject<void>();
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private route: ActivatedRoute,
-    private tmdb: TmdbService,
-    public engine: FilterEngine,
-    public t8: TranslateService,
-  ) {
+  constructor() {
     this.engine.reset();
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params) => {
       const q = params['q'] || null;
@@ -80,8 +89,6 @@ export class Movies implements OnDestroy {
     this.destroy$.complete();
   }
 
-  // ── Cambio de filtros ──
-
   onFilterChange() {
     this.isSearching.set(false);
     this.isRefreshing.set(true);
@@ -93,15 +100,14 @@ export class Movies implements OnDestroy {
   }
 
   private resetAllPanels() {
-    for (const p of [this.popular, this.action, this.comedy, this.topRated, this.searchPanel]) {
-      p.results = [];
-      p.page = 1;
-      p.totalPages = 1;
-      p.loadingMore = false;
-    }
+    this.cps.resetAllPanels([
+      this.popular,
+      this.action,
+      this.comedy,
+      this.topRated,
+      this.searchPanel,
+    ]);
   }
-
-  // ── Carga inicial de todos los paneles ──
 
   private loadAllPanels() {
     this.error.set(null);
@@ -126,8 +132,6 @@ export class Movies implements OnDestroy {
     }
   }
 
-  // ── Carga de página individual por panel ──
-
   private loadPopularPage(page: number, onDone?: () => void) {
     const q = this.engine.query();
     const obs = q ? this.engine.searchMovies(page) : this.engine.discover('movie', undefined, page);
@@ -141,7 +145,8 @@ export class Movies implements OnDestroy {
   }
 
   private loadComedyPage(page: number, onDone?: () => void) {
-    const sort = this.engine.sortBy() === 'popularity.desc' ? 'sort_by=primary_release_date.desc' : '';
+    const sort =
+      this.engine.sortBy() === 'popularity.desc' ? 'sort_by=primary_release_date.desc' : '';
     const obs = this.engine.discover('movie', sort, page);
     this.loadPanel(this.comedy, obs, page === 1, onDone);
   }
@@ -156,53 +161,64 @@ export class Movies implements OnDestroy {
     if (page === 1) this.isLoading.set(true);
     this.error.set(null);
     this.searchPanel.loadingMore = page > 1;
-    this.engine.searchMovies(page).pipe(takeUntil(this.cancel$)).subscribe({
-      next: (data) => {
-        this.searchPanel.results = page === 1 ? (data.results ?? []) : [...this.searchPanel.results, ...(data.results ?? [])];
-        this.searchPanel.page = data.page ?? 1;
-        this.searchPanel.totalPages = data.total_pages ?? 1;
-        this.searchPanel.loadingMore = false;
-        this.isLoading.set(false);
-      },
-      error: () => {
-        this.error.set(this.t8.t('movies.error-load'));
-        this.searchPanel.loadingMore = false;
-        this.isLoading.set(false);
-      },
-    });
+    this.engine
+      .searchMovies(page)
+      .pipe(takeUntil(this.cancel$))
+      .subscribe({
+        next: (data) => {
+          this.searchPanel.results =
+            page === 1
+              ? (data.results ?? [])
+              : [...this.searchPanel.results, ...(data.results ?? [])];
+          this.searchPanel.page = data.page ?? 1;
+          this.searchPanel.totalPages = data.total_pages ?? 1;
+          this.searchPanel.loadingMore = false;
+          this.isLoading.set(false);
+        },
+        error: () => {
+          this.error.set(this.t8.t('movies.error-load'));
+          this.searchPanel.loadingMore = false;
+          this.isLoading.set(false);
+        },
+      });
   }
 
-  // ── Load more (desde scroll horizontal del panel) ──
+  loadMorePopular() {
+    this.loadMorePanel(this.popular, (p) => this.loadPopularPage(p));
+  }
+  loadMoreAction() {
+    this.loadMorePanel(this.action, (p) => this.loadActionPage(p));
+  }
+  loadMoreComedy() {
+    this.loadMorePanel(this.comedy, (p) => this.loadComedyPage(p));
+  }
+  loadMoreTopRated() {
+    this.loadMorePanel(this.topRated, (p) => this.loadTopRatedPage(p));
+  }
+  loadMoreSearch() {
+    this.loadMorePanel(this.searchPanel, (p) => this.loadSearchPage(p));
+  }
 
-  loadMorePopular() { this.loadMorePanel(this.popular, (p) => this.loadPopularPage(p)); }
-  loadMoreAction() { this.loadMorePanel(this.action, (p) => this.loadActionPage(p)); }
-  loadMoreComedy() { this.loadMorePanel(this.comedy, (p) => this.loadComedyPage(p)); }
-  loadMoreTopRated() { this.loadMorePanel(this.topRated, (p) => this.loadTopRatedPage(p)); }
-  loadMoreSearch() { this.loadMorePanel(this.searchPanel, (p) => this.loadSearchPage(p)); }
-
-  private loadMorePanel(state: PanelState, loadFn: (page: number) => void) {
+  private loadMorePanel(state: PanelState<TmdbMovieResult>, loadFn: (page: number) => void) {
     if (state.loadingMore || state.page >= state.totalPages) return;
     state.loadingMore = true;
     loadFn(state.page + 1);
   }
 
-  // ── Helper genérico ──
-
-  private loadPanel(state: PanelState, obs: Observable<any>, isFirstPage: boolean, onDone?: () => void) {
-    state.loadingMore = !isFirstPage;
-    obs.pipe(takeUntil(this.cancel$)).subscribe({
-      next: (data) => {
-        state.page = data.page ?? 1;
-        state.totalPages = data.total_pages ?? 1;
-        state.results = isFirstPage ? (data.results ?? []) : [...state.results, ...(data.results ?? [])];
-        state.loadingMore = false;
-        onDone?.();
-      },
-      error: () => {
+  private loadPanel(
+    state: PanelState<TmdbMovieResult>,
+    obs: Observable<TmdbPaginatedResponse<TmdbMovieResult>>,
+    isFirstPage: boolean,
+    onDone?: () => void,
+  ) {
+    this.cps.loadPanel(
+      state,
+      obs.pipe(takeUntil(this.cancel$)),
+      isFirstPage,
+      () => {
         this.error.set(this.t8.t('movies.error-load'));
-        state.loadingMore = false;
-        onDone?.();
       },
-    });
+      onDone,
+    );
   }
 }

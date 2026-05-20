@@ -1,4 +1,3 @@
-/* ── Indicador activo con barra roja (pseudo-elemento) ── */
 .nav-link-active {
   color: white !important;
   font-weight: 600 !important;

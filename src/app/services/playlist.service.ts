@@ -26,7 +26,6 @@ export class PlaylistService {
     }
   }
 
-  /** Agregar item a la lista */
   add(item: PlaylistItem) {
     if (this.has(item.id)) return;
     this.items.update((list) => {
@@ -36,7 +35,6 @@ export class PlaylistService {
     });
   }
 
-  /** Quitar item de la lista */
   remove(id: number) {
     this.items.update((list) => {
       const updated = list.filter((i) => i.id !== id);
@@ -45,7 +43,6 @@ export class PlaylistService {
     });
   }
 
-  /** Alternar (add/remove) */
   toggle(item: PlaylistItem) {
     if (this.has(item.id)) {
       this.remove(item.id);
@@ -54,7 +51,6 @@ export class PlaylistService {
     }
   }
 
-  /** Verificar si un item está en la lista */
   has(id: number): boolean {
     return this.items().some((i) => i.id === id);
   }

@@ -17,11 +17,6 @@
 .create-account-form > *:nth-child(7) { animation-delay: 0.35s; }
 .create-account-form > *:nth-child(8) { animation-delay: 0.4s; }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 @keyframes slideIn {
   from { opacity: 0; transform: translateX(40px); }
   to { opacity: 1; transform: translateX(0); }

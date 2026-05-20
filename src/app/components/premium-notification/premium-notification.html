@@ -1,8 +1,12 @@
 @if (loginService.showPremiumNotif()) {
-  <div class="fixed inset-0 z-[100] grid place-items-center bg-black/70 backdrop-blur-sm p-4"
-       (click)="close()">
-    <div class="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#1a1a2e]/95 backdrop-blur-2xl border border-white/10 rounded-2xl p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6)] animate-[fadeUp_0.3s_ease-out]"
-         (click)="$event.stopPropagation()">
+   <div class="fixed inset-0 z-[100] grid place-items-center bg-black/70 backdrop-blur-sm p-4"
+        (click)="close()"
+        (keydown.enter)="close()"
+        tabindex="0" role="dialog" aria-label="Close premium dialog">
+     <div class="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#1a1a2e]/95 backdrop-blur-2xl border border-white/10 rounded-2xl p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6)] animate-[fadeUp_0.3s_ease-out]"
+          (click)="$event.stopPropagation()"
+          (keydown.enter)="$event.stopPropagation()"
+          tabindex="-1">
 
       <!-- Close button -->
       <button (click)="close()"

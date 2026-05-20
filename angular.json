@@ -3,7 +3,8 @@
   "version": 1,
   "cli": {
     "packageManager": "bun",
-    "analytics": "16e6077e-13bf-43bf-ba52-5eca64fd12f4"
+    "analytics": "16e6077e-13bf-43bf-ba52-5eca64fd12f4",
+    "schematicCollections": ["angular-eslint"]
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -29,7 +30,7 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": []
+              "allowedHosts": ["all"]
             },
             "ssr": {
               "entry": "src/server.ts"
@@ -78,6 +79,12 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+          }
         }
       }
     }

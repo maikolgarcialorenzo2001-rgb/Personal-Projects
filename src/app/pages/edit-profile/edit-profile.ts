@@ -1,10 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, DestroyRef, inject, afterNextRender } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { LoginService } from '../../services/login-service';
 import { TranslateService } from '../../services/translate.service';
-import { afterNextRender } from '@angular/core';
 
 @Component({
   selector: 'app-edit-profile',
@@ -13,6 +12,11 @@ import { afterNextRender } from '@angular/core';
   styleUrl: './edit-profile.css',
 })
 export class EditProfile {
+  loginService = inject(LoginService);
+  t8 = inject(TranslateService);
+  private router = inject(Router);
+
+  private destroyRef = inject(DestroyRef);
   isSaving = signal(false);
   saved = signal(false);
   errorStatus = signal<string | null>(null);
@@ -21,11 +25,7 @@ export class EditProfile {
   name: FormControl;
   lastName: FormControl;
 
-  constructor(
-    public loginService: LoginService,
-    public t8: TranslateService,
-    private router: Router,
-  ) {
+  constructor() {
     this.name = new FormControl('', Validators.required);
     this.lastName = new FormControl('', Validators.required);
     this.profileForm = new FormGroup({
@@ -68,9 +68,11 @@ export class EditProfile {
       this.saved.set(true);
 
       // Ocultar el mensaje de éxito después de 3s
-      setTimeout(() => this.saved.set(false), 3000);
-    } catch (err: any) {
-      this.errorStatus.set(err?.message || this.t8.t('edit-profile.error'));
+      const timer = setTimeout(() => this.saved.set(false), 3000);
+      this.destroyRef.onDestroy(() => clearTimeout(timer));
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : this.t8.t('edit-profile.error');
+      this.errorStatus.set(message);
       this.isSaving.set(false);
     }
   }

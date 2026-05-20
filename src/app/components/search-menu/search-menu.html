@@ -10,7 +10,9 @@
 
         @if (menuOpen()) {
             <div class="absolute right-0 top-[44px] w-48 bg-[#1a1a2e]/95 backdrop-blur-xl border border-white/10 rounded-xl py-2 shadow-[0_12px_40px_rgba(0,0,0,0.6)] animate-[fadeUp_0.2s_ease-out] z-50"
-                 (click)="$event.stopPropagation()">
+                 (click)="$event.stopPropagation()"
+                 (keydown.enter)="$event.stopPropagation()"
+                 tabindex="-1">
                 @if (loginService.user(); as user) {
                     <div class="px-4 py-2 border-b border-white/5">
                         <p class="text-white text-sm font-medium truncate">{{ user.name }}</p>

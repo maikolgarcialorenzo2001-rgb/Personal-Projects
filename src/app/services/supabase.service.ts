@@ -1,14 +1,7 @@
 import { Injectable } from '@angular/core';
-import { createClient, SupabaseClient, AuthResponse, User } from '@supabase/supabase-js';
+import { createClient, SupabaseClient, AuthResponse, Session } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
-
-export interface Profile {
-  id: string;
-  name: string;
-  lastName: string;
-  email: string;
-  created_at: string;
-}
+import type { Profile } from '../models/user';
 
 @Injectable({
   providedIn: 'root',
@@ -36,8 +29,6 @@ export class SupabaseService {
   get isReady(): boolean {
     return !!(environment.supabaseUrl && environment.supabaseAnonKey);
   }
-
-  // ── Auth ──
 
   async signUp(email: string, password: string): Promise<AuthResponse> {
     return this.client.auth.signUp({ email, password });
@@ -71,29 +62,26 @@ export class SupabaseService {
     return data.session;
   }
 
-  onAuthStateChange(callback: (event: string, session: any) => void) {
+  onAuthStateChange(callback: (event: string, session: Session | null) => void) {
     return this.client.auth.onAuthStateChange(callback);
   }
 
-  /** Pre-warm: mantiene la conexión activa para evitar cold starts del free tier */
+  /** Pre-warm to avoid cold starts on free tier */
   async warm(): Promise<void> {
     try {
-      // GetSession usa una cache local + network check ligero
       await this.client.auth.getSession();
     } catch {
-      // Silencioso — es solo un warm-up
+      // Silent — warm-up only
     }
   }
 
-  // ── Profiles ──
-
-  private _mapProfile(data: any): Profile {
+  private _mapProfile(data: Record<string, unknown>): Profile {
     return {
-      id: data.id,
-      name: data.name,
-      lastName: data.lastname,
-      email: data.email,
-      created_at: data.created_at,
+      id: data['id'] as string,
+      name: data['name'] as string,
+      lastName: data['lastname'] as string,
+      email: data['email'] as string,
+      created_at: data['created_at'] as string,
     };
   }
 

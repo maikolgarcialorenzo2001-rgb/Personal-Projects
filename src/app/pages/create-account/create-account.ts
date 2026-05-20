@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, afterNextRender } from '@angular/core';
+import { Component, OnInit, signal, DestroyRef, inject, OnDestroy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TermsService } from '../../services/terms-service';
@@ -13,7 +13,15 @@ import { TranslateService } from '../../services/translate.service';
   templateUrl: './create-account.html',
   styleUrl: './create-account.css',
 })
-export class CreateAccount implements OnInit {
+export class CreateAccount implements OnInit, OnDestroy {
+  private route = inject(ActivatedRoute);
+  termsService = inject(TermsService);
+  formValues = inject(FormService);
+  loginService = inject(LoginService);
+  t8 = inject(TranslateService);
+  private router = inject(Router);
+
+  private destroyRef = inject(DestroyRef);
   newUserForm: FormGroup;
   name: FormControl;
   lastName: FormControl;
@@ -22,22 +30,14 @@ export class CreateAccount implements OnInit {
   confirmPassword: FormControl;
   terms: FormControl;
 
-  termParam: string = 'terms';
+  termParam = 'terms';
   samePassw = signal<boolean>(true);
   successMessage = signal<string | null>(null);
   creationError = signal<string | null>(null);
   isLoading = signal(false);
   showSlowMessage = signal(false);
-  private _slowTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(
-    private route: ActivatedRoute,
-    public termsService: TermsService,
-    public formValues: FormService,
-    public loginService: LoginService,
-    public t8: TranslateService,
-    private router: Router,
-  ) {
+  constructor() {
     this.name = new FormControl('', [Validators.required, Validators.minLength(2)]);
     this.lastName = new FormControl('', [Validators.required, Validators.minLength(2)]);
     this.email = new FormControl('', [Validators.required, Validators.email]);
@@ -60,15 +60,16 @@ export class CreateAccount implements OnInit {
     if (this.termsService.hasReadTerms()) {
       this.newUserForm.get('terms')?.setValue(true);
     }
-    const saved = this.formValues.getFormData();
+    const saved = this.formValues.getFormData<Record<string, unknown>>();
     if (saved) {
       this.newUserForm.patchValue(saved);
     }
   }
 
   ngOnDestroy() {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { terms, ...rest } = this.newUserForm.value;
-    this.formValues.setFormData(rest);
+    this.formValues.setFormData<Partial<Record<string, unknown>>>(rest);
   }
 
   async handleForm() {
@@ -81,7 +82,8 @@ export class CreateAccount implements OnInit {
         this.creationError.set(null);
 
         this.isLoading.set(true);
-        this._slowTimer = setTimeout(() => this.showSlowMessage.set(true), 3000);
+        const slowTimer = setTimeout(() => this.showSlowMessage.set(true), 3000);
+        this.destroyRef.onDestroy(() => clearTimeout(slowTimer));
 
         try {
           const { authResponse } = await this.loginService.signUp(
@@ -91,7 +93,8 @@ export class CreateAccount implements OnInit {
             this.lastName.value,
           );
 
-          this._clearSlowTimer();
+          clearTimeout(slowTimer);
+          this.showSlowMessage.set(false);
           this.isLoading.set(false);
 
           if (authResponse.error) {
@@ -105,29 +108,25 @@ export class CreateAccount implements OnInit {
           this.loginService.logedStatus.set(true);
 
           // Mostramos la notificación 1.5s y redirigimos
-          setTimeout(() => {
+          const redirectTimer = setTimeout(() => {
             this.successMessage.set(null);
             this.router.navigate(['/home'], { replaceUrl: true });
           }, 1500);
-        } catch (err: any) {
-          this._clearSlowTimer();
+          this.destroyRef.onDestroy(() => clearTimeout(redirectTimer));
+        } catch (err: unknown) {
+          clearTimeout(slowTimer);
+          this.showSlowMessage.set(false);
           this.isLoading.set(false);
-          this.creationError.set(err?.message || 'Connection error. Please try again.');
+          const message =
+            err instanceof Error ? err.message : 'Connection error. Please try again.';
+          this.creationError.set(message);
         }
-        } else {
+      } else {
         this.samePassw.set(false);
         this.newUserForm.markAllAsTouched();
       }
     } else {
       this.newUserForm.markAllAsTouched();
     }
-  }
-
-  private _clearSlowTimer() {
-    if (this._slowTimer) {
-      clearTimeout(this._slowTimer);
-      this._slowTimer = null;
-    }
-    this.showSlowMessage.set(false);
   }
 }

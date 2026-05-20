@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { LoginService } from '../../services/login-service';
 import { TranslateService } from '../../services/translate.service';
 
@@ -9,6 +9,8 @@ import { TranslateService } from '../../services/translate.service';
   styleUrl: './premium-notification.css',
 })
 export class PremiumNotification {
+  loginService = inject(LoginService);
+  t8 = inject(TranslateService);
 
   benefits = computed(() => [
     { icon: '🎬', label: this.t8.t('premium.benefit1'), desc: this.t8.t('premium.benefit1-desc') },
@@ -18,11 +20,6 @@ export class PremiumNotification {
     { icon: '📋', label: this.t8.t('premium.benefit5'), desc: this.t8.t('premium.benefit5-desc') },
     { icon: '📥', label: this.t8.t('premium.benefit6'), desc: this.t8.t('premium.benefit6-desc') },
   ]);
-
-  constructor(
-    public loginService: LoginService,
-    public t8: TranslateService,
-  ) {}
 
   close() {
     this.loginService.closePremiumNotif();

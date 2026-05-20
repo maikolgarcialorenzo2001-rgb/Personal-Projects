@@ -1,4 +1,4 @@
-import { Component, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { Component, signal, computed, OnInit, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { Location } from '@angular/common';
@@ -7,6 +7,7 @@ import { TmdbService } from '../../services/tmdb-service';
 import { TranslateService } from '../../services/translate.service';
 import { PlaylistService } from '../../services/playlist.service';
 import { Header } from '../../components/header/header';
+import type { TmdbFullDetail, TmdbVideoResult } from '../../models/tmdb';
 
 @Component({
   selector: 'app-open-trailer',
@@ -15,23 +16,21 @@ import { Header } from '../../components/header/header';
   styleUrl: './open-trailer.css',
 })
 export class OpenTrailer implements OnInit {
+  private route = inject(ActivatedRoute);
+  private tmdb = inject(TmdbService);
+  private sanitizer = inject(DomSanitizer);
+  private location = inject(Location);
+  t8 = inject(TranslateService);
+  private playlist = inject(PlaylistService);
+  private destroyRef = inject(DestroyRef);
+
   loading = signal(true);
-  item: any = null;
+  item: TmdbFullDetail | null = null;
   trailerUrl: SafeResourceUrl | null = null;
   director = '';
   cast: string[] = [];
 
-  inList = computed(() => this.playlist.has(this.item?.id));
-
-  constructor(
-    private route: ActivatedRoute,
-    private tmdb: TmdbService,
-    private sanitizer: DomSanitizer,
-    private location: Location,
-    public t8: TranslateService,
-    private playlist: PlaylistService,
-    private destroyRef: DestroyRef,
-  ) {}
+  inList = computed(() => this.playlist.has(this.item?.id ?? 0));
 
   goBack() {
     this.location.back();
@@ -42,7 +41,7 @@ export class OpenTrailer implements OnInit {
     this.playlist.toggle({
       id: this.item.id,
       media_type: this.item.media_type === 'tv' || this.item.first_air_date ? 'tv' : 'movie',
-      title: this.item.title || this.item.name,
+      title: this.item.title ?? this.item.name ?? '',
       poster_path: this.item.poster_path,
       vote_average: this.item.vote_average,
       release_date: this.item.release_date,
@@ -56,28 +55,26 @@ export class OpenTrailer implements OnInit {
     if (!type || !id) return;
 
     const obs =
-      type === 'tv'
-        ? this.tmdb.getTvFull(Number(id))
-        : this.tmdb.getMovieFull(Number(id));
+      type === 'tv' ? this.tmdb.getTvFull(Number(id)) : this.tmdb.getMovieFull(Number(id));
 
     obs.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (data) => {
+      next: (data: TmdbFullDetail) => {
         this.item = data;
 
         // Director
         this.director =
-          data.credits?.crew?.find((c: any) => c.job === 'Director')?.name
-          ?? data.created_by?.[0]?.name
-          ?? '';
+          data.credits?.crew?.find((c) => c.job === 'Director')?.name ??
+          data.created_by?.[0]?.name ??
+          '';
 
         // Cast (top 5)
-        this.cast = (data.credits?.cast ?? []).slice(0, 5).map((c: any) => c.name);
+        this.cast = (data.credits?.cast ?? []).slice(0, 5).map((c) => c.name);
 
         // Trailer video
-        const videos: any[] = data.videos?.results ?? [];
-        const trailer = videos.find(
-          (v) => v.site === 'YouTube' && v.type === 'Trailer',
-        ) ?? videos.find((v) => v.site === 'YouTube');
+        const videos: TmdbVideoResult[] = data.videos?.results ?? [];
+        const trailer =
+          videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ??
+          videos.find((v) => v.site === 'YouTube');
         if (trailer) {
           const url = `https://www.youtube.com/embed/${trailer.key}?autoplay=1&rel=0`;
           this.trailerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
@@ -85,7 +82,7 @@ export class OpenTrailer implements OnInit {
 
         this.loading.set(false);
       },
-      error: () => (this.loading.set(false)),
+      error: () => this.loading.set(false),
     });
   }
 
@@ -110,17 +107,21 @@ export class OpenTrailer implements OnInit {
   /** Type label */
   get mediaType(): string {
     return this.item?.media_type === 'tv' || !!this.item?.first_air_date
-      ? (this.t8.lang() === 'es' ? 'Serie' : 'Series')
-      : (this.t8.lang() === 'es' ? 'Película' : 'Movie');
+      ? this.t8.lang() === 'es'
+        ? 'Serie'
+        : 'Series'
+      : this.t8.lang() === 'es'
+        ? 'Película'
+        : 'Movie';
   }
 
   /** Backdrop URL */
-  backdropUrl(path: string): string {
-    return `https://image.tmdb.org/t/p/original${path}`;
+  backdropUrl(path: string | null): string {
+    return path ? `https://image.tmdb.org/t/p/original${path}` : '';
   }
 
   /** Poster URL */
-  posterUrl(path: string): string {
-    return `https://image.tmdb.org/t/p/w342${path}`;
+  posterUrl(path: string | null): string {
+    return path ? `https://image.tmdb.org/t/p/w342${path}` : '';
   }
 }
