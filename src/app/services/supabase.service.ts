@@ -175,4 +175,70 @@ export class SupabaseService {
     if (error) throw error;
     return this._mapProfile(data);
   }
+
+  // --- Playlist cloud sync methods ---
+
+  async upsertPlaylistItem(item: {
+    user_id: string;
+    movie_id: number;
+    media_type: 'movie' | 'tv';
+    title: string;
+    poster_path: string | null;
+    vote_average: number;
+    release_date?: string;
+    first_air_date?: string;
+  }): Promise<void> {
+    const { error } = await this.client
+      .from('user_playlists')
+      .upsert({
+        user_id: item.user_id,
+        movie_id: item.movie_id,
+        media_type: item.media_type,
+        title: item.title,
+        poster_path: item.poster_path,
+        vote_average: item.vote_average,
+        release_date: item.release_date,
+        first_air_date: item.first_air_date,
+      }, { onConflict: 'user_id,movie_id,media_type' });
+
+    if (error) throw error;
+  }
+
+  async deletePlaylistItem(movieId: number, mediaType: 'movie' | 'tv'): Promise<void> {
+    const { error } = await this.client
+      .from('user_playlists')
+      .delete()
+      .eq('movie_id', movieId)
+      .eq('media_type', mediaType);
+
+    if (error) throw error;
+  }
+
+  async getUserPlaylist(): Promise<Array<{
+    movie_id: number;
+    media_type: 'movie' | 'tv';
+    title: string;
+    poster_path: string | null;
+    vote_average: number;
+    release_date?: string;
+    first_air_date?: string;
+    added_at: string;
+  }>> {
+    const { data, error } = await this.client
+      .from('user_playlists')
+      .select('movie_id, media_type, title, poster_path, vote_average, release_date, first_air_date, added_at')
+      .order('added_at', { ascending: false });
+
+    if (error) throw error;
+    return data ?? [];
+  }
+
+  async clearUserPlaylist(userId: string): Promise<void> {
+    const { error } = await this.client
+      .from('user_playlists')
+      .delete()
+      .eq('user_id', userId);
+
+    if (error) throw error;
+  }
 }

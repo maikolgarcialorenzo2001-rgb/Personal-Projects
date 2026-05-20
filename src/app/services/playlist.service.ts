@@ -1,6 +1,7 @@
 import { Injectable, signal, PLATFORM_ID, inject, effect } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { LoginService } from './login-service';
+import { PlaylistSyncService } from './playlist-sync.service';
 import type { Profile } from '../models/user';
 
 export interface PlaylistItem {
@@ -22,6 +23,7 @@ export class PlaylistService {
   items = signal<PlaylistItem[]>([]);
   private platformId = inject(PLATFORM_ID);
   private login = inject(LoginService);
+  private sync = inject(PlaylistSyncService);
 
   /** Current user ID — empty string when logged out */
   private get _userId(): string {
@@ -72,8 +74,28 @@ export class PlaylistService {
 
       // Load from the NEW user's key
       this.loadFromStorage();
+
+      // If user logged in, sync from Supabase and merge
+      if (user?.id) {
+        this._syncFromCloud(user.id);
+      } else {
+        // Logged out — clear sync queue
+        this.sync.clearQueue();
+      }
     } finally {
       this._switching = false;
+    }
+  }
+
+  private async _syncFromCloud(userId: string) {
+    try {
+      const merged = await this.sync.syncOnLogin(this.items());
+      this.items.set(merged);
+      this.saveToStorage(merged);
+      // Flush any queued offline actions
+      await this.sync.flushQueue(userId);
+    } catch {
+      // Sync failed — keep local data, don't crash
     }
   }
 
@@ -84,14 +106,24 @@ export class PlaylistService {
       this.saveToStorage(updated);
       return updated;
     });
+    // Sync to cloud in background
+    const userId = this._userId;
+    if (userId) {
+      this.sync.syncAdd(item, userId).catch(() => { /* logged by sync service */ });
+    }
   }
 
   remove(id: number) {
+    const item = this.items().find((i) => i.id === id);
     this.items.update((list) => {
       const updated = list.filter((i) => i.id !== id);
       this.saveToStorage(updated);
       return updated;
     });
+    // Sync to cloud in background
+    if (item && this._userId) {
+      this.sync.syncRemove(item).catch(() => { /* logged by sync service */ });
+    }
   }
 
   toggle(item: PlaylistItem) {
