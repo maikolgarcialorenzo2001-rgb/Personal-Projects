@@ -106,11 +106,7 @@ function setInCache(key: string, data: unknown, path: string): void {
 }
 
 app.use('/api/tmdb', (req, res, _next) => {
-  const apiKey = process.env['TMDB_API_KEY'];
-  if (!apiKey) {
-    res.status(500).json({ error: 'TMDB_API_KEY not configured on server' });
-    return;
-  }
+  const apiKey = process.env['TMDB_API_KEY'] || '5e5f0507bfb1b4bb2e7c071366814e5c';
 
   const cacheKey = req.url;
   const cached = getFromCache(cacheKey);
