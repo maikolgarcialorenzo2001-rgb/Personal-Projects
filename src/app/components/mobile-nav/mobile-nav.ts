@@ -32,7 +32,7 @@ import { TranslateService } from '../../services/translate.service';
 
       <nav
         data-testid="drawer"
-        class="fixed top-0 left-0 bottom-0 z-[70] w-72 max-w-[85vw] bg-[#16213e] border-r border-white/10 shadow-[4px_0_30px_rgba(0,0,0,0.5)] md:hidden animate-[slideIn_0.25s_ease-out]"
+        class="fixed top-0 left-0 bottom-0 z-[70] w-72 max-w-[85vw] bg-[#141414] border-r border-white/10 shadow-[4px_0_30px_rgba(0,0,0,0.5)] md:hidden animate-[slideIn_0.25s_ease-out]"
         role="navigation"
         aria-label="Mobile navigation"
       >
@@ -118,7 +118,7 @@ import { TranslateService } from '../../services/translate.service';
       padding: 0.75rem 1rem;
       font-size: 1rem;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.9);
       text-decoration: none;
       border-radius: 0.5rem;
       transition: all 0.2s ease;
@@ -126,24 +126,13 @@ import { TranslateService } from '../../services/translate.service';
 
     .mobile-nav-link:hover {
       color: white;
-      background-color: rgba(229, 9, 20, 0.15);
+      background-color: rgba(255, 255, 255, 0.1);
     }
 
     .mobile-nav-link-active {
       color: #e50914 !important;
       font-weight: 600 !important;
-      background-color: rgba(229, 9, 20, 0.08);
-    }
-
-    .mobile-nav-link-active::after {
-      content: '';
-      display: block;
-      margin-top: 4px;
-      width: 18px;
-      height: 2px;
-      background: #e50914;
-      border-radius: 2px;
-      box-shadow: 0 0 8px rgba(229, 9, 20, 0.5);
+      background-color: rgba(229, 9, 20, 0.12);
     }
 
     @keyframes slideIn {
