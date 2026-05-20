@@ -32,7 +32,7 @@ import { TranslateService } from '../../services/translate.service';
 
       <nav
         data-testid="drawer"
-        class="fixed top-0 left-0 bottom-0 z-[70] w-72 max-w-[85vw] bg-[#1a1a2e]/98 backdrop-blur-2xl border-r border-white/10 shadow-[4px_0_30px_rgba(0,0,0,0.5)] md:hidden animate-[slideIn_0.25s_ease-out]"
+        class="fixed top-0 left-0 bottom-0 z-[70] w-72 max-w-[85vw] bg-[#16213e] border-r border-white/10 shadow-[4px_0_30px_rgba(0,0,0,0.5)] md:hidden animate-[slideIn_0.25s_ease-out]"
         role="navigation"
         aria-label="Mobile navigation"
       >
@@ -118,21 +118,21 @@ import { TranslateService } from '../../services/translate.service';
       padding: 0.75rem 1rem;
       font-size: 1rem;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.7);
+      color: rgba(255, 255, 255, 0.85);
       text-decoration: none;
       border-radius: 0.5rem;
-      transition: color 0.2s ease, background-color 0.2s ease;
+      transition: all 0.2s ease;
     }
 
     .mobile-nav-link:hover {
       color: white;
-      background-color: rgba(255, 255, 255, 0.06);
+      background-color: rgba(229, 9, 20, 0.15);
     }
 
     .mobile-nav-link-active {
-      color: white !important;
+      color: #e50914 !important;
       font-weight: 600 !important;
-      background-color: rgba(255, 255, 255, 0.04);
+      background-color: rgba(229, 9, 20, 0.08);
     }
 
     .mobile-nav-link-active::after {
