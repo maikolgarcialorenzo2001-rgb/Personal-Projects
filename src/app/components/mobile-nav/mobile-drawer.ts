@@ -151,26 +151,31 @@ export class MobileDrawer implements OnDestroy {
   service = inject(MobileNavService);
   loginService = inject(LoginService);
   t8 = inject(TranslateService);
+  private platformId = inject(PLATFORM_ID);
 
   private escapeHandler = (e: KeyboardEvent) => {
     if (e.key === 'Escape') this.service.close();
   };
 
   constructor() {
-    effect(() => {
-      if (this.service.isOpen()) {
-        document.addEventListener('keydown', this.escapeHandler);
-        document.body.style.overflow = 'hidden';
-      } else {
-        document.removeEventListener('keydown', this.escapeHandler);
-        document.body.style.overflow = '';
-      }
-    });
+    if (isPlatformBrowser(this.platformId)) {
+      effect(() => {
+        if (this.service.isOpen()) {
+          document.addEventListener('keydown', this.escapeHandler);
+          document.body.style.overflow = 'hidden';
+        } else {
+          document.removeEventListener('keydown', this.escapeHandler);
+          document.body.style.overflow = '';
+        }
+      });
+    }
   }
 
   ngOnDestroy(): void {
-    document.removeEventListener('keydown', this.escapeHandler);
-    document.body.style.overflow = '';
+    if (isPlatformBrowser(this.platformId)) {
+      document.removeEventListener('keydown', this.escapeHandler);
+      document.body.style.overflow = '';
+    }
   }
 
   onClose() {
