@@ -1,0 +1,46 @@
+# Dependencies
+node_modules
+.bun
+.pnp
+.pnp.js
+
+# Version control
+.git
+.gitignore
+
+# Build outputs
+dist
+.angular
+.cache
+
+# Source — not needed in Docker (we copy package.json separately)
+src
+
+# Tests
+*.spec.ts
+*.test.ts
+**/__tests__/
+vitest.config.ts
+vitest.server.config.ts
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env files (use --env-file at runtime)
+.env
+.env.*
+!.env.example
+
+# Docs
+*.md
+LICENSE
+
+# SDD
+openspec
