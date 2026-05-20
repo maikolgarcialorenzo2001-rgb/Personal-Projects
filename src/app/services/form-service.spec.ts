@@ -59,7 +59,7 @@ describe('FormService', () => {
         },
       };
       service.setFormData(nested);
-      expect(service.getFormData().user.address.city).toBe('NYC');
+      expect((service.getFormData() as { user: { address: { city: string } } }).user.address.city).toBe('NYC');
     });
   });
 

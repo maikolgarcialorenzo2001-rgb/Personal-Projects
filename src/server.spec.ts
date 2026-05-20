@@ -127,14 +127,14 @@ describe('TMDB Proxy — cache logic', () => {
 
   describe('missing API key', () => {
     it('should return 500 error when TMDB_API_KEY is not set', () => {
-      const originalKey = process.env.TMDB_API_KEY;
-      delete process.env.TMDB_API_KEY;
+      const originalKey = process.env['TMDB_API_KEY'];
+      delete process.env['TMDB_API_KEY'];
 
       // Simulate the server.ts check
-      const hasKey = !!process.env.TMDB_API_KEY;
+      const hasKey = !!process.env['TMDB_API_KEY'];
       expect(hasKey).toBe(false);
 
-      process.env.TMDB_API_KEY = originalKey;
+      process.env['TMDB_API_KEY'] = originalKey;
     });
   });
 });
