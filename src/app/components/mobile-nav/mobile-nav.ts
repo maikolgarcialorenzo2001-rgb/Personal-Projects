@@ -25,14 +25,14 @@ import { TranslateService } from '../../services/translate.service';
     @if (isOpen) {
       <div
         data-testid="backdrop"
-        class="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm md:hidden animate-[fadeIn_0.2s_ease-out]"
+        class="fixed inset-0 z-[9998] bg-black/80 md:hidden animate-[fadeIn_0.2s_ease-out]"
         (click)="close()"
         tabindex="-1"
       ></div>
 
       <nav
         data-testid="drawer"
-        class="fixed top-0 left-0 bottom-0 z-[70] w-72 max-w-[85vw] bg-[#1a1a2e]/95 backdrop-blur-xl border-r border-white/10 shadow-[4px_0_40px_rgba(0,0,0,0.6)] md:hidden animate-[slideIn_0.25s_ease-out]"
+        class="fixed top-0 left-0 bottom-0 z-[9999] w-72 max-w-[85vw] bg-[#1a1a2e] border-r border-white/10 shadow-[4px_0_40px_rgba(0,0,0,0.6)] md:hidden animate-[slideIn_0.25s_ease-out]"
         role="navigation"
         aria-label="Mobile navigation"
       >
@@ -119,15 +119,25 @@ import { TranslateService } from '../../services/translate.service';
   `,
   styles: `
     .mobile-nav-link {
-      display: flex;
-      align-items: center;
-      padding: 0.65rem 0.85rem;
-      font-size: 0.9rem;
+      display: block;
+      padding: 0.65rem 1rem;
+      font-size: 0.95rem;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.65);
+      color: rgba(255, 255, 255, 0.7);
       text-decoration: none;
       border-radius: 0.5rem;
       transition: all 0.2s ease;
+    }
+
+    .mobile-nav-link:hover {
+      color: white;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .mobile-nav-link-active {
+      color: white !important;
+      font-weight: 600 !important;
+      background-color: rgba(255, 255, 255, 0.04);
     }
 
     .mobile-nav-link:hover {

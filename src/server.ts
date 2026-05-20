@@ -29,14 +29,20 @@ Sentry.init({
 // ---------------------------------------------------------------------------
 // Security headers (helmet + CSP — Report-Only initially)
 // ---------------------------------------------------------------------------
+const isDev = process.env['NODE_ENV'] !== 'production';
+
 app.use(
   helmet({
     contentSecurityPolicy: {
       useDefaults: true,
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", 'https://browser.sentry-cdn.com'],
-        workerSrc: ["'self'", 'blob:'],
+        scriptSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          'https://browser.sentry-cdn.com',
+          ...(isDev ? ["'unsafe-eval'", 'blob:'] : []),
+        ],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'https://image.tmdb.org', 'https://*.supabase.co'],
         connectSrc: [
