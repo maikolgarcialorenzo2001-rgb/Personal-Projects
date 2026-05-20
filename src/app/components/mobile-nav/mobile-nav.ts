@@ -32,24 +32,27 @@ import { TranslateService } from '../../services/translate.service';
 
       <nav
         data-testid="drawer"
-        class="fixed top-0 left-0 bottom-0 z-[70] w-72 max-w-[85vw] bg-[#141414] border-r border-white/10 shadow-[4px_0_30px_rgba(0,0,0,0.5)] md:hidden animate-[slideIn_0.25s_ease-out]"
+        class="fixed top-0 left-0 bottom-0 z-[70] w-72 max-w-[85vw] bg-[#1a1a2e]/95 backdrop-blur-xl border-r border-white/10 shadow-[4px_0_40px_rgba(0,0,0,0.6)] md:hidden animate-[slideIn_0.25s_ease-out]"
         role="navigation"
         aria-label="Mobile navigation"
       >
-        <!-- Close button -->
-        <button
-          (click)="close()"
-          class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full text-white/40 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer"
-          type="button"
-          aria-label="Close menu"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
+        <!-- Header area with close + branding -->
+        <div class="flex items-center justify-between px-4 py-4 border-b border-white/5">
+          <span class="text-white font-bold text-sm tracking-wide">CineVerse</span>
+          <button
+            (click)="close()"
+            class="w-8 h-8 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer"
+            type="button"
+            aria-label="Close menu"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
 
         <!-- Nav links -->
-        <div class="flex flex-col pt-16 pb-8 px-4 gap-1">
+        <div class="flex flex-col py-2 px-2 gap-0.5">
           <a
             data-testid="nav-link"
             class="mobile-nav-link"
@@ -99,6 +102,8 @@ import { TranslateService } from '../../services/translate.service';
             (click)="onNavigate()"
           >{{ t8.t('nav.news') }}</a>
 
+          <div class="border-t border-white/5 my-2 mx-3"></div>
+
           @if (loginService.premiumStatus()) {
             <a
               data-testid="nav-link-my-list"
@@ -114,14 +119,26 @@ import { TranslateService } from '../../services/translate.service';
   `,
   styles: `
     .mobile-nav-link {
-      display: block;
-      padding: 0.75rem 1rem;
-      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.9);
+      color: rgba(255, 255, 255, 0.65);
       text-decoration: none;
       border-radius: 0.5rem;
       transition: all 0.2s ease;
+    }
+
+    .mobile-nav-link:hover {
+      color: white;
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .mobile-nav-link-active {
+      color: white !important;
+      font-weight: 600 !important;
+      background-color: rgba(255, 255, 255, 0.05);
     }
 
     .mobile-nav-link:hover {
